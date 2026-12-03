@@ -32,6 +32,7 @@ in
         gtk-toolbar-style = "flat";
         gtk-wide-tabs = false;
         gtk-tabs-location = "bottom";
+        copy-on-select = "both";
 
         # Some key-remapping to align a bit with what I'm used to in kitty
         keybind = [
