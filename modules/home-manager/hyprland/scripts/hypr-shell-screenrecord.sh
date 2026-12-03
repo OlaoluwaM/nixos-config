@@ -6,7 +6,7 @@ screenrecord_dir="${XDG_VIDEOS_DIR:-"$HOME/Videos"}/Screencasts"
 # spaces so the name never needs quoting in a terminal.
 output_file="$screenrecord_dir/screencast-from-$(date +%Y-%m-%d-%H.%M.%S).mp4"
 
-# State file the shell's Recording service watches (silere.nix points its
+# State file the shell's Recording service watches (desktop-shell.nix points its
 # recordingStateFile key here): exists exactly while gpu-screen-recorder
 # runs, so the bar's recording pill tracks the actual recording, not this
 # script's lifetime. Its content is the start moment as epoch seconds, which

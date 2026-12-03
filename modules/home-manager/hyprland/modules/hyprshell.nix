@@ -219,7 +219,7 @@ in
     systemd.user.services.hyprshell = {
       Unit = {
         Description = "hyprshell Alt-Tab window switcher";
-        # Same ordering rationale as silere-shell's unit: without this,
+        # Same ordering rationale as the desktop-shell unit: without this,
         # systemd may race the daemon's Hyprland IPC connection (needed to
         # register the Alt-Tab bind) ahead of Hyprland itself being up.
         After = [ hyprlandSessionTarget ];

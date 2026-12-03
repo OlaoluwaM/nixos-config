@@ -5,7 +5,7 @@ This folder builds the Hyprland desktop.
 Hyprland is the program that draws and moves windows. This kind of program is
 called a compositor. The desktop also uses:
 
-- `silere-shell` for the bar, menus, popups, and wallpaper picker.
+- The desktop shell for the bar, menus, popups, and wallpaper picker.
 - Vicinae for the app launcher, clipboard history, and Alt+Tab window
   switcher.
 - An available hyprshell switcher module, currently disabled while Vicinae is
@@ -40,7 +40,7 @@ Each file has one main job:
   shell's Night Light card owns its schedule and temperature.
 - `modules/session-services.nix` starts the media idle blocker, Caffeine, and
   the KDE Connect tray icon.
-- `modules/silere.nix` packages and starts `silere-shell`. It also sends the
+- `modules/desktop-shell.nix` packages and starts the desktop shell. It also sends the
   default shell settings into the package.
 - `modules/wallpaper.nix` joins awww, Matugen, and hyprlock into one wallpaper
   system.
@@ -144,9 +144,9 @@ makes the programs that each script needs available.
   Vicinae and reports failed requests.
 - `wallpaper-set` applies one image to the desktop, shell colors, lock
   screen, and the shell's glass sample.
-- `silere-lock` starts the lock screen. hypridle runs it for idle, `Super+L`
+- `hypr-shell-lock` starts the lock screen. hypridle runs it for idle, `Super+L`
   and sleep, and the shell menu's Lock entries run it directly (or ask
-  `loginctl lock-session` while the profile has no `silere-lock`, as after a
+  `loginctl lock-session` while the profile has no `hypr-shell-lock`, as after a
   rollback). It makes sure that only one lock runs at a time.
 
 ## Power Commands
@@ -181,12 +181,12 @@ itself with nobody there goes back to sleep after another 15 minutes.
 Video or audio playback can block these timers. Caffeine can also block them
 until the user turns it off.
 
-Every lock goes through the `silere-lock` script: the timers, `Super+L`,
+Every lock goes through the `hypr-shell-lock` script: the timers, `Super+L`,
 sleep, and the shell menu's Lock entries. `local.hyprland.lockScreen` picks
 the lock screen it starts:
 
 - `"hyprlock"` (the default) starts hyprlock.
-- `"follow-shell"` starts the lock screen of `silere-shell`. If that lock does
+- `"follow-shell"` starts the desktop shell's lock screen. If that lock does
   not come up within 3 seconds, or stops before you unlock, hyprlock takes
   over. The session stays locked.
 
@@ -199,10 +199,10 @@ Each lock writes to the journal under one tag:
 
 ```sh
 # Every lock, step by step
-journalctl --user -t silere-lock
+journalctl --user -t hypr-shell-lock
 
 # Only the problems, such as each fallback to hyprlock
-journalctl --user -t silere-lock -p warning
+journalctl --user -t hypr-shell-lock -p warning
 
 # The requests that came through hypridle (idle, Super+L, sleep)
 journalctl --user -u hypridle.service
@@ -229,7 +229,7 @@ When an image is picked, `wallpaper-set <image-path>` does this:
    `~/.config/hypr/wallpapers/default.png` for hyprlock. An image that is
    already PNG by content is copied as it is.
 4. It gives the image to Matugen. Matugen builds the dark `SchemeContent`
-   colors used by `silere-shell`.
+   colors used by the desktop shell.
 5. It samples the image for the shell's adaptive glass: mean luminance,
    texture and tone for the strip under a top bar, the strip under a bottom
    bar, the whole picture, and the corner the menu opens into under either

@@ -10,7 +10,7 @@
 # Nix interface for our Hyprland shell
 let
   cfg = config.local.hyprland;
-  sc = cfg.silere;
+  sc = cfg.desktopShell;
   hyprlandSessionTarget = config.wayland.systemd.target;
   quickshellPackage = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
@@ -22,10 +22,10 @@ let
 
   # Generate shell defaults from nix.
   # Changing a setting at runtime overrides its default.
-  silereGeneratedDefaultsQml = pkgs.writeText "GeneratedDefaults.qml" ''
+  generatedDefaultsQml = pkgs.writeText "GeneratedDefaults.qml" ''
     pragma Singleton
 
-    // Machine generated. Do not hand edit. See the shell.nix file if you
+    // Machine generated. Do not hand edit. See the desktop-shell.nix file if you
     // wish to make changes
 
     import QtQuick
@@ -102,8 +102,8 @@ let
   '';
 
   # Package our nix generated shell defaults file into the shell so it reads them at startup.
-  silereShellSrc = pkgs.stdenvNoCC.mkDerivation {
-    pname = "silere-shell";
+  desktopShellSrc = pkgs.stdenvNoCC.mkDerivation {
+    pname = "desktop-shell";
     version = inputs.silere-shell.shortRev or "unknown";
     src = inputs.silere-shell;
 
@@ -113,21 +113,21 @@ let
     installPhase = ''
       runHook preInstall
 
-      dest="$out/share/silere-shell"
+      dest="$out/share/desktop-shell"
       install -dm755 "$dest"
       cp -a shell.qml lock.qml config modules services assets matugen scripts "$dest/"
 
       # Overwrite the fork's checked-in GeneratedDefaults.qml with the
       # Nix-rendered one.
       rm -f "$dest/config/GeneratedDefaults.qml"
-      install -m644 ${silereGeneratedDefaultsQml} "$dest/config/GeneratedDefaults.qml"
+      install -m644 ${generatedDefaultsQml} "$dest/config/GeneratedDefaults.qml"
 
       runHook postInstall
     '';
   };
 
   # Put the tools needs to run on its PATH so it can find them by name.
-  silereShellPath =
+  desktopShellPath =
     lib.makeBinPath [
       pkgs.bash
       pkgs.brightnessctl
@@ -140,11 +140,11 @@ let
     # Add the system bin directory to the shell's path so it can use the system installed hyprctl to talk to the system installed Hyprland without pulling in another Hyprland.
     + ":/run/current-system/sw/bin"
     # Add the user profile's bin directory so the shell can find and launch apps
-    # like Ghostty and wifitui. Silere hides the menu entry if it can't find them.
+    # like Ghostty and wifitui. The shell hides the menu entry if it can't find them.
     + ":${config.home.profileDirectory}/bin";
 in
 {
-  options.local.hyprland.silere = {
+  options.local.hyprland.desktopShell = {
     # -- Bar surface & geometry -------------------------------------------
     barFloating = lib.mkOption {
       type = lib.types.bool;
@@ -309,7 +309,7 @@ in
     notifHistoryPersistent = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Keep notification history when Silere restarts.";
+      description = "Keep notification history when the shell restarts.";
     };
 
     notifHistoryLimit = lib.mkOption {
@@ -345,19 +345,19 @@ in
     systemMonitorCommand = lib.mkOption {
       type = lib.types.str;
       default = terminalLaunch "local.btm_tile" "btm --default_widget_type {widget} --expanded";
-      description = "Command to run when you click a system monitor tile. Silere replaces {widget} with the selected metric.";
+      description = "Command to run when you click a system monitor tile. The shell replaces {widget} with the selected metric.";
     };
 
     keybindsFile = lib.mkOption {
       type = lib.types.str;
-      default = "${config.xdg.dataHome}/silere/keybinds.json";
+      default = "${config.xdg.dataHome}/desktop-shell/keybinds.json";
       description = "Path to the JSON file that lists keyboard shortcuts for the shortcut viewer.";
     };
 
     wallpaperCommand = lib.mkOption {
       type = lib.types.str;
       default = "${cfg.commands.wallpaperSetScript}/bin/wallpaper-set";
-      description = "Command to apply the selected wallpaper. Silere passes the image path as an argument.";
+      description = "Command to apply the selected wallpaper. The shell passes the image path as an argument.";
     };
 
     wallpapersDir = lib.mkOption {
@@ -558,17 +558,17 @@ in
       type = lib.types.str;
       default =
         let
-          wrapper = "${config.home.profileDirectory}/bin/silere-lock";
+          wrapper = "${config.home.profileDirectory}/bin/hypr-shell-lock";
         in
         "[ -x ${wrapper} ] && exec ${wrapper}; exec ${pkgs.systemd}/bin/loginctl lock-session";
-      description = "Command to run when you choose Lock from the menu. An empty value uses Silere's built-in command.";
+      description = "Command to run when you choose Lock from the menu. An empty value uses the shell's built-in command.";
     };
   };
 
   config = lib.mkIf cfg.enable {
     local.hyprland.commands = {
-      inherit quickshellPackage silereShellPath;
-      silereShellPackage = silereShellSrc;
+      inherit quickshellPackage desktopShellPath;
+      desktopShellPackage = desktopShellSrc;
     };
 
     home.packages = [
@@ -585,9 +585,9 @@ in
       pkgs.libsForQt5.qtwayland
     ];
 
-    systemd.user.services.silere-shell = {
+    systemd.user.services.desktop-shell = {
       Unit = {
-        Description = "silere-shell Quickshell bar";
+        Description = "Quickshell desktop shell";
         # Without this ordering, systemd is free to start the shell before
         # Hyprland is up, which burns the unit's restart budget on early, unrecoverable failures.
         After = [ hyprlandSessionTarget ];
@@ -599,9 +599,9 @@ in
       Service = {
         # Suppress two frequent warnings that the shell can't act on.
         # Use --log-rules so you can still enable debug logs with systemctl --user set-environment.
-        ExecStart = "${lib.getExe' quickshellPackage "qs"} --log-rules \"quickshell.dbus.properties.warning=false;qt.qpa.wayland.textinput.warning=false\" -p ${silereShellSrc}/share/silere-shell/shell.qml";
+        ExecStart = "${lib.getExe' quickshellPackage "qs"} --log-rules \"quickshell.dbus.properties.warning=false;qt.qpa.wayland.textinput.warning=false\" -p ${desktopShellSrc}/share/desktop-shell/shell.qml";
         Restart = "on-failure";
-        Environment = [ "PATH=${silereShellPath}" ];
+        Environment = [ "PATH=${desktopShellPath}" ];
       };
     };
   };

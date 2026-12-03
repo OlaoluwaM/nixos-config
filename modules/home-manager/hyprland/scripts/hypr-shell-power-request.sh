@@ -15,7 +15,7 @@ trap 'rm -f -- "$error_log"' EXIT
 # Vicinae waits synchronously for this process on its UI thread.
 # Bound the IPC wait so an unresponsive shell cannot freeze the launcher.
 ipc_status=0
-reply="$(timeout --kill-after=1s 5s qs ipc -p "$SILERE_SHELL_QML" call power request "$1" 2>"$error_log")" || ipc_status=$?
+reply="$(timeout --kill-after=1s 5s qs ipc -p "$DESKTOP_SHELL_QML" call power request "$1" 2>"$error_log")" || ipc_status=$?
 diagnostics="$(cat "$error_log")"
 if [[ -n "$diagnostics" ]]; then
 	printf '%s\n' "$diagnostics" >&2

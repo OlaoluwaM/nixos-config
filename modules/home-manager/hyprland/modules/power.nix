@@ -20,7 +20,7 @@ let
       pkgs.libnotify
     ];
     # Target the same packaged shell.qml that the shell service starts.
-    runtimeEnv.SILERE_SHELL_QML = "${commands.silereShellPackage}/share/silere-shell/shell.qml";
+    runtimeEnv.DESKTOP_SHELL_QML = "${commands.desktopShellPackage}/share/desktop-shell/shell.qml";
     text = builtins.readFile ../scripts/hypr-shell-power-request.sh;
   };
 

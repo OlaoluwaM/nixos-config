@@ -311,7 +311,7 @@ in
             focus_on_activate = true;
             # Hyprland keeps the session locked when a lock client dies, but
             # without this it refuses every new client, and the dead lock is
-            # unrecoverable. The silere-lock wrapper (commands.nix) relies on
+            # unrecoverable. The hypr-shell-lock wrapper (commands.nix) relies on
             # it to hand a failed lock to hyprlock.
             allow_session_lock_restore = true;
           };
@@ -363,7 +363,7 @@ in
           }
         ];
 
-        # Blur behind every silere layer surface (bar, menu, calendar,
+        # Blur behind every shell layer surface (bar, menu, calendar,
         # quickactions, osd, notifications, traymenu). The shell paints these
         # translucently (bar via barOpacity, popups via the fork's
         # glassSurfaces mode), but without a layerrule Hyprland's blur only

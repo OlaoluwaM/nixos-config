@@ -57,7 +57,7 @@ status)
 	fi
 	;;
 toggle)
-	# Prefer the shell's own toggle over raw unit control: silere-shell's
+	# Prefer the shell's own toggle over raw unit control: the shell's
 	# Caffeine service applies the user's chosen timed preset (scheduling
 	# the auto-stop timer alongside the unit) and flips the bar pill
 	# optimistically, so a chord press reacts instantly instead of on the
@@ -65,9 +65,9 @@ toggle)
 	# the fallback for when the shell isn't running -- `qs ipc` exits
 	# nonzero when no live instance answers. The -p is load-bearing: qs
 	# finds the instance by config path, and the shell runs from the store
-	# path in SILERE_SHELL_QML (set by commands.nix), not any default dir.
-	if [ -n "${SILERE_SHELL_QML:-}" ] && command -v qs >/dev/null 2>&1 \
-		&& timeout 3 qs -p "$SILERE_SHELL_QML" ipc call caffeine toggle >/dev/null 2>&1; then
+	# path in DESKTOP_SHELL_QML (set by commands.nix), not any default dir.
+	if [ -n "${DESKTOP_SHELL_QML:-}" ] && command -v qs >/dev/null 2>&1 \
+		&& timeout 3 qs -p "$DESKTOP_SHELL_QML" ipc call caffeine toggle >/dev/null 2>&1; then
 		exit 0
 	fi
 	if is_active; then

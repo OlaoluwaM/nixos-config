@@ -31,15 +31,15 @@
 # - modules/hypridle.nix: idle locking behavior
 # - modules/sunsetr.nix: the night light daemon the shell's card controls
 # - modules/session-services.nix: extra Hyprland-session user services
-# - modules/silere.nix: the silere-shell Quickshell bar (packaging + user
+# - modules/desktop-shell.nix: the Quickshell desktop shell (packaging + user
 #   service)
 # - modules/wallpaper.nix: the wallpaper pipeline (awww + matugen + hyprlock's
 #   stable path) and the Vicinae wallpaper commands
 # - modules/zathura.nix: MuPDF-backed document viewing and its glass theme
 #
-# silere-shell is the sole shell for this profile -- there is no backend
+# The desktop shell is the sole shell for this profile -- there is no backend
 # option, unlike the old Caffyne/Quickshell split this profile tore down.
-# silere.nix declares its first-generation defaults; the shell's own
+# desktop-shell.nix declares its first-generation defaults; the shell's own
 # Settings UI can still override any of them per-key at runtime.
 #
 # Home Manager source/options:
@@ -61,7 +61,7 @@ let
   defaultWallpaperConfigPath = "hypr/wallpapers/default.png";
   defaultWallpaper = "${config.xdg.configHome}/${defaultWallpaperConfigPath}";
 
-  # silere's session-end script runs hyprshutdown with --no-exit and only goes on
+  # The shell's session-end script runs hyprshutdown with --no-exit and only goes on
   # to reboot or power off when it finished. Stock hyprshutdown exits 0 on Cancel
   # too, and the log it falls back on can be forged by an app's window class, so
   # this patch makes Cancel exit 2. It also ends with _Exit: returning from main
@@ -85,7 +85,7 @@ in
     ./modules/keybindings.nix
     ./modules/power.nix
     ./modules/session-services.nix
-    ./modules/silere.nix
+    ./modules/desktop-shell.nix
     ./modules/sunsetr.nix
     ./modules/wallpaper.nix
     ./modules/zathura.nix
@@ -107,9 +107,9 @@ in
       '';
     };
 
-    # Every lock goes through the silere-lock wrapper either way (see
+    # Every lock goes through the hypr-shell-lock wrapper either way (see
     # commands.nix); this only picks what it starts. hyprlock stays the
-    # default until silere-shell's own lock is proven on this machine, so
+    # default until the shell's own lock is proven on this machine, so
     # going back is this one line.
     lockScreen = lib.mkOption {
       type = lib.types.enum [
@@ -119,7 +119,7 @@ in
       default = "hyprlock";
       description = ''
         Which lock screen the session uses. "hyprlock" runs hyprlock.
-        "follow-shell" runs silere-shell's own lock and falls back to
+        "follow-shell" runs the shell's own lock and falls back to
         hyprlock whenever that lock fails to come up or ends without an
         unlock.
       '';
@@ -199,7 +199,7 @@ in
     };
 
     # Same value, exposed as a commands.nix option (see the re-plumb comment
-    # on commands.wallpaperSetScript) so silere.nix's wallpapersDir default
+    # on commands.wallpaperSetScript) so desktop-shell.nix's wallpapersDir default
     # -- what the shell's picker scans -- reads this exact expression
     # instead of a second, potentially divergent copy of it.
     local.hyprland.commands.wallpapersDir = wallpapersDir;
@@ -241,7 +241,7 @@ in
       slurp
       wayland-pipewire-idle-inhibit
       # TUIs behind the shell's escape-hatch rows: wifitui for the wifi
-      # details view (local.hyprland.silere.wifiEditCommand, themed by the
+      # details view (local.hyprland.desktopShell.wifiEditCommand, themed by the
       # catppuccin mocha theme.toml declared below), bluetui for the
       # bluetooth details view (btEditCommand). Both open as normal tiles.
       bluetui

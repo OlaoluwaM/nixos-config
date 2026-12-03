@@ -18,7 +18,7 @@ let
     deep = 123;
     deeper = 167;
   };
-  vicinaeGlassDarkerFactor = vicinaeGlassDarkerFactors.${cfg.silere.matugenDepth};
+  vicinaeGlassDarkerFactor = vicinaeGlassDarkerFactors.${cfg.desktopShell.matugenDepth};
 
   # Keep Vicinae's pinned template as the schema source and carry only the
   # one local visual delta. --replace-fail makes an upstream template change
@@ -81,8 +81,8 @@ let
       version_check = false;
     };
 
-    templates."silere-shell" = {
-      input_path = "${cfg.commands.silereShellPackage}/share/silere-shell/matugen/matugen-theme.json";
+    templates."desktop-shell" = {
+      input_path = "${cfg.commands.desktopShellPackage}/share/desktop-shell/matugen/matugen-theme.json";
       output_path = "${config.xdg.configHome}/matugen/silere-shell.json";
       mode = "Dark";
       type = "SchemeContent";
@@ -131,7 +131,7 @@ in
     # Re-plumb, not a new definition: the derivation stays right here where
     # wallpaper-set's one Nix-level dependency (the stable wallpaper path)
     # lives, but the value is also visible under local.hyprland.commands so
-    # silere.nix can reach it (see the comment on commands.wallpaperSetScript
+    # desktop-shell.nix can reach it (see the comment on commands.wallpaperSetScript
     # in commands.nix, and this file's header comment above).
     local.hyprland.commands.wallpaperSetScript = wallpaperSetScript;
 
@@ -140,7 +140,7 @@ in
     # read-only Nix store symlink (the old xdg.configFile approach) cannot
     # support. Home Manager only seeds it once: an existing file (this
     # profile's own prior choice, or a hand-picked one) is never clobbered.
-    home.activation.silereWallpaperSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    home.activation.wallpaperSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [[ ! -e "${cfg.wallpaper}" ]]; then
         run mkdir -p $VERBOSE_ARG "$(dirname -- "${cfg.wallpaper}")"
         run cp $VERBOSE_ARG "${placeholderWallpaper}" "${cfg.wallpaper}"
@@ -150,14 +150,14 @@ in
 
     # Refresh the palette on activation as well as wallpaper changes, so a
     # new installation or template update is ready when Zathura next opens.
-    home.activation.zathuraMatugen = lib.hm.dag.entryAfter [ "silereWallpaperSeed" ] ''
+    home.activation.zathuraMatugen = lib.hm.dag.entryAfter [ "wallpaperSeed" ] ''
       run ${lib.getExe unstable.matugen} --config ${zathuraMatugenConfig} \
         image ${lib.escapeShellArg cfg.wallpaper} --source-color-index 0 -q
     '';
 
     # The fork ships no installer, so this is the only writer of Matugen's
-    # [templates.silere-shell] table. Home Manager links the generated TOML
-    # into Matugen's standard config location. silere-shell's
+    # [templates.desktop-shell] table. Home Manager links the generated TOML
+    # into Matugen's standard config location. The shell's
     # MatugenPalette.qml watches output_path and repaints when Matugen
     # rewrites it, so no shell restart is needed.
     xdg.configFile."matugen/config.toml".source = matugenConfig;
@@ -193,7 +193,7 @@ in
           # daemon that dies (hyprshutdown SIGTERMs it, and a cancel leaves it
           # down) would leave this active(exited) and a restarted daemon blank.
           # Bound, it goes inactive with the daemon and pushes the wallpaper
-          # again when silere's session-end script starts the two back up.
+          # again when the shell's session-end script starts the two back up.
           BindsTo = [ "hypr-shell-awww.service" ];
           PartOf = [ config.wayland.systemd.target ];
         };

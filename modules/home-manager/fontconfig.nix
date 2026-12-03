@@ -92,7 +92,7 @@ let
     family: familyAlias family (fallbacksFor family)
   ) aliasFamilies;
 
-  # silere-shell requests "JetBrainsMono Nerd Font" by name for its default
+  # The shell requests "JetBrainsMono Nerd Font" by name for its default
   # bar font; this profile deliberately substitutes its own mono stack
   # instead of shipping a second Nerd Font alongside Berkeley Mono. Reuse the
   # same weak-binding alias machinery as namedFamilyFallbacks above, keyed on
@@ -166,7 +166,7 @@ in
       noto-fonts
       dejavu_fonts
       noto-fonts-color-emoji
-      # The silere lock screen's default face (lockFontFamily in silere.nix).
+      # The shell lock screen's default face (lockFontFamily in desktop-shell.nix).
       # It asks for plain "JetBrains Mono", which no alias here touches, so the
       # real family has to be installed; the "JetBrainsMono Nerd Font" name
       # below stays aliased to Berkeley Mono for the bar.

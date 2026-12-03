@@ -46,7 +46,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Silere shell and Hyprland v0.57+ require code based on quickshell 0.3.2
+    # The desktop shell and Hyprland v0.57+ require code based on quickshell 0.3.2
     quickshell = {
       url = "git+https://git.outfoxxed.me/quickshell/quickshell?rev=18c95fae4aec2f9da465c5f42d7ae13fe65f2aba";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -56,7 +56,7 @@
     # profile. Fork-side NixOS-compat commits land on custom-branch. Upstream
     # ships no flake and its packaging/ directory is AUR-only, so this is
     # pulled in as a plain source tree and packaged by
-    # modules/home-manager/hyprland/silere.nix instead.
+    # modules/home-manager/hyprland/modules/desktop-shell.nix instead.
     silere-shell.url = "github:OlaoluwaM/silere-shell/custom-branch";
     silere-shell.flake = false;
   };

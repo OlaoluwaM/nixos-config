@@ -9,7 +9,7 @@ This is a NixOS/Home Manager flake for `boreas` (NixOS 26.05).
 - `home/olaolu/`: user Home Manager profile.
 - `modules/nixos/`: reusable NixOS modules.
 - `modules/home-manager/`: reusable Home Manager modules.
-- `modules/home-manager/hyprland/`: the Hyprland desktop profile. Its `README.md` is the detailed map: keybindings, silere-shell packaging, wallpaper pipeline, lock/idle.
+- `modules/home-manager/hyprland/`: the Hyprland desktop profile. Its `README.md` is the detailed map: keybindings, desktop shell packaging, wallpaper pipeline, lock/idle.
 - `pkgs/`: local package definitions/derivations.
 - `lib/`: plain Nix functions that both the NixOS and Home Manager sides import (not modules; nothing merges them into `config`).
 
@@ -32,8 +32,8 @@ Olaolu owns this repo and is still learning Nix and this codebase by making the 
 
 The Hyprland session's shell is **silere-shell**, a Quickshell/QML bar forked from `s3rven/silere-shell`.
 
-- It comes in as the `silere-shell` flake input (`flake = false`) and is packaged in `modules/home-manager/hyprland/modules/silere.nix`. Shell and UI work happens in the checkout at `~/Desktop/dev/silere-shell` (branch `custom-branch`); read its `AGENTS.md` and `README.md` first. After fork commits are pushed, re-lock with `nix flake update silere-shell`.
-- **`GeneratedDefaults.qml` is generated** from the `local.hyprland.silere.*` options in `silere.nix`. Change the options or the template, never the packaged file ([adrs/0001](adrs/0001-own-the-forks-defaults-from-nix-instead-of-writing-settings-json.md)).
+- It comes in as the `silere-shell` flake input (`flake = false`) and is packaged in `modules/home-manager/hyprland/modules/desktop-shell.nix`. Shell and UI work happens in the checkout at `~/Desktop/dev/silere-shell` (branch `custom-branch`); read its `AGENTS.md` and `README.md` first. After fork commits are pushed, re-lock with `nix flake update silere-shell`.
+- **`GeneratedDefaults.qml` is generated** from the `local.hyprland.desktopShell.*` options in `desktop-shell.nix`. Change the options or the template, never the packaged file ([adrs/0001](adrs/0001-own-the-forks-defaults-from-nix-instead-of-writing-settings-json.md)).
 - Nix-declared defaults must stay inside the fork's `_schema` clamp table (`services/ShellSettings.qml`). The loader clamps out-of-bounds values without saying so.
 
 ## Source Of Truth

@@ -62,7 +62,7 @@ in
         launcher_window = {
           # Vicinae is a transient surface, so track the shell popup glass
           # opacity rather than the slightly more solid persistent bar.
-          opacity = config.local.hyprland.silere.glassOpacity;
+          opacity = config.local.hyprland.desktopShell.glassOpacity;
           # On Linux, Vicinae's blur material asks the compositor for
           # background blur. Hyprland's matching layer rule supplies the same
           # blur tuning used by the shell surfaces.

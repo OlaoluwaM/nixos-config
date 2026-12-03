@@ -9,7 +9,7 @@
 #
 # This module packages the shared helper scripts other Hyprland modules launch
 # (screenshot, screenrecord, manual caffeine/idle-inhibit toggle, the
-# silere-lock wrapper every session lock goes through, the after-wake screen
+# hypr-shell-lock wrapper every session lock goes through, the after-wake screen
 # fix hypr-dpms-resume) and declares the local.hyprland.commands option tree
 # those modules read them back from. See the long comment on that option block
 # below for why it exists as an option tree instead of a plain `let` value.
@@ -59,7 +59,7 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.systemd
-      # `qs ipc` for the preset-aware toggle path. Same package silere.nix's
+      # `qs ipc` for the preset-aware toggle path. Same package desktop-shell.nix's
       # service runs the shell with, so the CLI can never skew from the
       # instance it is calling into.
       cfg.commands.quickshellPackage
@@ -69,7 +69,7 @@ let
     # `qs ipc call` finds nothing and the script silently fell back to raw
     # unit control (losing the preset). The script reads this variable to
     # target the exact packaged shell.qml the service runs.
-    runtimeEnv.SILERE_SHELL_QML = "${cfg.commands.silereShellPackage}/share/silere-shell/shell.qml";
+    runtimeEnv.DESKTOP_SHELL_QML = "${cfg.commands.desktopShellPackage}/share/desktop-shell/shell.qml";
     text = builtins.readFile ../scripts/hypr-shell-caffeine.sh;
   };
 
@@ -88,7 +88,7 @@ let
   # hypridle's lock_cmd and the shell menu's Lock target. Its header comment
   # holds the rules it keeps.
   lockScript = pkgs.writeShellApplication {
-    name = "silere-lock";
+    name = "hypr-shell-lock";
     runtimeInputs = [
       pkgs.coreutils
       # hyprctl: whether the session reads locked.
@@ -102,14 +102,14 @@ let
       pkgs.util-linux
     ];
     runtimeEnv = {
-      SILERE_LOCK_SCREEN = cfg.lockScreen;
+      HYPR_SHELL_LOCK_SCREEN = cfg.lockScreen;
       # By absolute path: the lock runs with the shell's own PATH, which has
       # no qs on it.
-      SILERE_LOCK_QS = lib.getExe' cfg.commands.quickshellPackage "qs";
-      SILERE_LOCK_QML = "${cfg.commands.silereShellPackage}/share/silere-shell/lock.qml";
-      SILERE_SHELL_PATH = cfg.commands.silereShellPath;
+      HYPR_SHELL_LOCK_QS = lib.getExe' cfg.commands.quickshellPackage "qs";
+      HYPR_SHELL_LOCK_QML = "${cfg.commands.desktopShellPackage}/share/desktop-shell/lock.qml";
+      DESKTOP_SHELL_PATH = cfg.commands.desktopShellPath;
     };
-    text = builtins.readFile ../scripts/silere-lock.sh;
+    text = builtins.readFile ../scripts/hypr-shell-lock.sh;
   };
 in
 {
@@ -146,7 +146,7 @@ in
       lockScript = lib.mkOption {
         type = lib.types.package;
         internal = true;
-        description = "silere-lock, the wrapper every session lock goes through (hypridle's lock_cmd and the shell menu's Lock).";
+        description = "hypr-shell-lock, the wrapper every session lock goes through (hypridle's lock_cmd and the shell menu's Lock).";
       };
 
       screenshotScript = lib.mkOption {
@@ -161,14 +161,14 @@ in
         description = "Packaged screen recording helper used by Hyprland keybinds.";
       };
 
-      silereShellPackage = lib.mkOption {
+      desktopShellPackage = lib.mkOption {
         type = lib.types.package;
         internal = true;
         description = ''
-          Packaged silere-shell derivation (see silere.nix), exposed so other
+          Packaged desktop shell derivation (see desktop-shell.nix), exposed so other
           Hyprland module files can reach its bundled files -- e.g.
           wallpaper.nix's matugen template, which ships under this
-          package's share/silere-shell/matugen/.
+          package's share/desktop-shell/matugen/.
         '';
       };
 
@@ -185,12 +185,12 @@ in
         description = "Quickshell package shared by the shell service and every IPC consumer.";
       };
 
-      silereShellPath = lib.mkOption {
+      desktopShellPath = lib.mkOption {
         type = lib.types.str;
         internal = true;
         description = ''
-          The curated PATH the silere-shell service runs with (defined in
-          silere.nix), exposed so the lock process the lock wrapper starts
+          The curated PATH the desktop-shell service runs with (defined in
+          desktop-shell.nix), exposed so the lock process the lock wrapper starts
           resolves the same tools as the bar: its font scan needs fc-list,
           and its probes should agree with the bar's.
         '';
@@ -201,8 +201,8 @@ in
         internal = true;
         description = ''
           Packaged wallpaper-set script (defined in wallpaper.nix, assigned
-          here the same way silereShellPackage is above), exposed so
-          silere.nix can point the shell's wallpaperCommand setting at this
+          here the same way desktopShellPackage is above), exposed so
+          desktop-shell.nix can point the shell's wallpaperCommand setting at this
           exact binary -- the picker, its Random button, the Super+Shift+W
           chord, and a terminal `wallpaper-set` invocation then all funnel
           through the one script, so awww's swap, the hyprlock stable-path
@@ -217,7 +217,7 @@ in
         description = ''
           Absolute wallpaper directory (assigned in default.nix from the
           same expression that seeds $WALLPAPERS_DIR for the session),
-          exposed here so silere.nix's wallpapersDir default and
+          exposed here so desktop-shell.nix's wallpapersDir default and
           default.nix's session variable can never drift into two different
           computations of the same directory.
         '';
