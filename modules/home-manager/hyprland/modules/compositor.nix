@@ -269,9 +269,12 @@ in
             dim_strength = 0.3;
             blur = {
               enabled = true;
-              # Frosted-glass tuning for the shell's layer surfaces (the only
-              # translucent surfaces in this profile -- windows are opaque, so
-              # these globals cost nothing elsewhere). 8/3 gives a wide, soft
+              # Settings for frosted-glass effect for the shell's layer surfaces and the
+              # terminal's translucent background (other windows are opaque,
+              # so these global settings do nothing for them). A window is only
+              # frosted when it asks for blur over ext-background-effect-v1;
+
+              # 8/3 gives a wide, soft
               # frost instead of the tight smear 5/2 produced; vibrancy pulls
               # the wallpaper's saturation up through the blur, which is what
               # makes the glass read as tinted by the wallpaper rather than
@@ -280,25 +283,17 @@ in
               passes = 3;
               # Lifted with the shell's adaptive glass (fork ADR 0004): the
               # shell thins and lifts its panes over dark wallpapers, and
-              # these give the blur behind them something to show. Static
-              # and global on purpose -- a per-wallpaper hyprctl push would be
-              # lost on reload and would adapt on a different clock from the
-              # shell -- so the values sit where the mid-dark band of the
-              # collection reads as frost without washing out bright ones.
+              # these give the blur behind them something to show.
               vibrancy = 0.6;
               vibrancy_darkness = 0.3;
               brightness = 1.1;
               # 0.57 blur variants layer a finish over the kawase blur above.
               # "frost" is the static frosted-glass finish (no per-frame cost,
               # unlike the animated ones such as water or aurora), tuned by
-              # the decoration:blur:glass:* defaults. A look to judge live;
-              # "kawase" is plain blur again.
+              # the decoration:blur:glass:* defaults.
               variant = "frost";
             };
-            # Window shadows off (2026-08-23): the flat look won. The old
-            # tuning (range 12, render_power 2, theme.shadowColor) is gone
-            # with the toggle rather than left as dead keys; theme.shadowColor
-            # itself stays defined in theme.nix for any surface that wants it.
+            # Didn't like the shadow look
             shadow.enabled = false;
           };
 
@@ -414,8 +409,8 @@ in
             match.class = "^(mission-center)$";
             float = true;
           }
-          # No float rule for wifitui's kitty window (wifiEditCommand still
-          # launches it with a wifitui-float class for targeting): a centered
+          # No float rule for wifitui's terminal window (wifiEditCommand still
+          # launches it with a local.wifitui_tile class for targeting): a centered
           # float covered the whole workspace, and live use preferred it
           # tiling like any other window.
         ];

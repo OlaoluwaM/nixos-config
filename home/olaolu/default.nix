@@ -125,6 +125,7 @@ in
     ../../modules/home-manager/fontconfig.nix
     ../../modules/home-manager/fzf.nix
     ../../modules/home-manager/gh.nix
+    ../../modules/home-manager/ghostty.nix
     ../../modules/home-manager/git.nix
     ../../modules/home-manager/gpg.nix
     ../../modules/home-manager/hardware-interface.nix
@@ -298,7 +299,6 @@ in
     unstable.noti
 
     unstable.obsidian
-    unstable.openai-whisper
 
     unstable.pavucontrol
     unstable.pciutils
@@ -344,6 +344,7 @@ in
 
     unstable.w3m
     unstable.webp-pixbuf-loader
+    unstable.whisper-cpp-vulkan
     unstable.witr
     unstable.wireshark
 
@@ -406,6 +407,7 @@ in
   local.direnv.enable = true;
   local.fzf.enable = true;
   local.gh.enable = true;
+  local.ghostty.enable = true;
   local.git.enable = true;
   local.gpg.enable = true;
   local.isd.enable = true;

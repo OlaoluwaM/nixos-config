@@ -68,7 +68,7 @@ in
 
       "${mkCustomKeybindingKey 1}" = {
         binding = "<Super>t";
-        command = "kitty";
+        command = "ghostty";
         name = "Terminal";
       };
 

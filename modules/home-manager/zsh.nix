@@ -80,7 +80,7 @@ in
       autosuggestion = {
         enable = true;
         # Catppuccin Mocha overlay2: fg=8 (surface2) vanishes over a bright
-        # wallpaper seen through kitty's 0.70 background.
+        # wallpaper
         highlight = "fg=#9399b2";
       };
 

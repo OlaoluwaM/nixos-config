@@ -37,7 +37,7 @@ let
   lua = lib.generators.mkLuaInline;
   luaString = builtins.toJSON;
   mod = "SUPER";
-  terminal = "kitty";
+  terminal = "ghostty";
 
   vicinaeCommand = lib.getExe' config.programs.vicinae.package "vicinae";
   brightnessCommand = lib.getExe pkgs.brightnessctl;
