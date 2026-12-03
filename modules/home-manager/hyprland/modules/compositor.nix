@@ -396,6 +396,18 @@ in
             match.class = "^(mission-center)$";
             float = true;
           }
+          {
+            match.class = "^(code|Code|codium|VSCodium)$";
+            no_blur = false;
+            no_dim = true;
+            opacity = "0.85 override 0.77 override 1.0 override";
+          }
+          {
+            match.class = "(obsidian|md.obsidian.Obsidian)";
+            no_blur = false;
+            no_dim = true;
+            opacity = "0.85 override 0.77 override 1.0 override";
+          }
           # No float rule for wifitui's terminal window (wifiEditCommand still
           # launches it with a local.wifitui_tile class for targeting): a centered
           # float covered the whole workspace, and live use preferred it
