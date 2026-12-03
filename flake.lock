@@ -269,6 +269,23 @@
         "type": "github"
       }
     },
+    "galene": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796309743,
+        "narHash": "sha256-Jk75qYqfDBD8j5EVoCFaZtqieNAFQyDBFQU+v7AVWT0=",
+        "owner": "OlaoluwaM",
+        "repo": "galene",
+        "rev": "485bd9366b53635886c48508b8f50ca38f67df8f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "OlaoluwaM",
+        "ref": "main",
+        "repo": "galene",
+        "type": "github"
+      }
+    },
     "gslapper": {
       "inputs": {
         "flake-utils": [
@@ -632,6 +649,7 @@
         "catppuccin": "catppuccin",
         "claude-code": "claude-code",
         "codex-cli": "codex-cli",
+        "galene": "galene",
         "home-manager": "home-manager",
         "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
@@ -641,7 +659,6 @@
         "omp-claude-bridge": "omp-claude-bridge",
         "pi-automode": "pi-automode",
         "quickshell": "quickshell",
-        "silere-shell": "silere-shell",
         "snowfall-flake": "snowfall-flake",
         "sysc-greet": "sysc-greet",
         "vicinae": "vicinae",
@@ -666,23 +683,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "silere-shell": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795880000,
-        "narHash": "sha256-1QHIg8mV1evH9pHBbv4cqQw1wtq4RMW/z4FYwyUm3Bw=",
-        "owner": "OlaoluwaM",
-        "repo": "silere-shell",
-        "rev": "6b10f4f8219c4f86b58e51e09edd0b5e8ed0a99c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "OlaoluwaM",
-        "ref": "custom-branch",
-        "repo": "silere-shell",
         "type": "github"
       }
     },
