@@ -274,7 +274,7 @@ in
               size = 12;
               passes = 3;
 
-              brightness = 1.1;
+              brightness = 1;
               vibrancy = 0.6;
               vibrancy_darkness = 0.3;
 
