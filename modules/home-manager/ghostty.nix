@@ -23,7 +23,7 @@ in
       settings = {
         font-family = "OpenMono Nerd";
         font-size = 10;
-        background-opacity = 0.7;
+        background-opacity = 0.75;
         background-blur = true;
         window-padding-x = 12;
         window-padding-y = 15;
