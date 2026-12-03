@@ -26,21 +26,21 @@ Olaolu owns this repo and is still learning Nix and this codebase by making the 
 - **Teach the workflow.** When a check is worth running, give the command and what its output means instead of only reporting a result.
 - **Say what you see.** Mentoring doesn't mean holding back: name a real bug or risk plainly, then let Olaolu decide.
 - **Leave commits and rebuilds to Olaolu.** Commit only when asked. Never run `nixos-rebuild` or `home-manager switch`; give the exact command to run with `!`.
-- **Leave code comments to Olaolu.** Don't add or rewrite comments in this repo; explain changes in your reply instead. If a change makes an existing comment wrong, say so rather than editing it. This doesn't apply to the silere-shell fork, which follows its own `AGENTS.md`.
+- **Leave code comments to Olaolu.** Don't add or rewrite comments in this repo; explain changes in your reply instead. If a change makes an existing comment wrong, say so rather than editing it. This doesn't apply to the Galene checkout, which follows its own `AGENTS.md`.
 
-## The silere-shell Fork
+## The Galene Shell
 
-The Hyprland session's shell is **silere-shell**, a Quickshell/QML bar forked from `s3rven/silere-shell`.
+The Hyprland session's shell is **Galene**, a Quickshell/QML desktop shell based on `s3rven/silere-shell`.
 
-- It comes in as the `silere-shell` flake input (`flake = false`) and is packaged in `modules/home-manager/hyprland/modules/desktop-shell.nix`. Shell and UI work happens in the checkout at `~/Desktop/dev/silere-shell` (branch `custom-branch`); read its `AGENTS.md` and `README.md` first. After fork commits are pushed, re-lock with `nix flake update silere-shell`.
+- It comes in as the `galene` flake input (`flake = false`) and is packaged in `modules/home-manager/hyprland/modules/desktop-shell.nix`. Shell and UI work happens in the checkout at `~/Desktop/dev/galene` (branch `main`); read its `AGENTS.md` and `README.md` first. After Galene commits are pushed, re-lock with `nix flake update galene`.
 - **`GeneratedDefaults.qml` is generated** from the `local.hyprland.desktopShell.*` options in `desktop-shell.nix`. Change the options or the template, never the packaged file ([adrs/0001](adrs/0001-own-the-forks-defaults-from-nix-instead-of-writing-settings-json.md)).
-- Nix-declared defaults must stay inside the fork's `_schema` clamp table (`services/ShellSettings.qml`). The loader clamps out-of-bounds values without saying so.
+- Nix-declared defaults must stay inside Galene's `_schema` clamp table (`services/ShellSettings.qml`). The loader clamps out-of-bounds values without saying so.
 
 ## Source Of Truth
 
 When prose and code disagree, trust `flake.nix` and the relevant module files over the prose. README files are useful orientation, but they can lag current pins or implementation details.
 
-Don't update `flake.lock`, flake inputs, `home.stateVersion`, or `system.stateVersion` as incidental cleanup. Change them only when the task explicitly calls for it (re-locking `silere-shell` after deliberately pushed fork commits is the routine example), and explain the migration risk.
+Don't update `flake.lock`, flake inputs, `home.stateVersion`, or `system.stateVersion` as incidental cleanup. Change them only when the task explicitly calls for it (re-locking `galene` after deliberately pushed Galene commits is the routine example), and explain the migration risk.
 
 This repo intentionally runs stable Nixpkgs/Home Manager with selected packages from `nixpkgs-unstable`, plus upstream flakes pinned where Nixpkgs lags (Quickshell, Vicinae). Keep that split unless there's a specific reason to move a whole subsystem together.
 
@@ -81,4 +81,4 @@ greetd -> tuigreet -> Hyprland -> hyprland-session.target -> user services
 
 ## Worktree Discipline
 
-Olaolu may have uncommitted changes in this repo or the fork checkout. Never revert, reformat, or fold them into your own work, and check `git status --short` before editing.
+Olaolu may have uncommitted changes in this repo or the Galene checkout. Never revert, reformat, or fold them into your own work, and check `git status --short` before editing.

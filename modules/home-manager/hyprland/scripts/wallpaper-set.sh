@@ -96,7 +96,7 @@ sample_peak_region() {
 # never reads a half-written file.
 sample_glass() {
 	local image="$1"
-	local out_dir="${XDG_CONFIG_HOME:-$HOME/.config}/silere-shell"
+	local out_dir="${XDG_CONFIG_HOME:-$HOME/.config}/galene"
 	local size scale width height menu_w menu_h fit top bottom field menu_top menu_bottom tmp_json
 	# The focused monitor's mode and scale. A compositor that is not answering
 	# falls back to the panel this profile ships on, which only skews the crops.

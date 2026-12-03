@@ -104,8 +104,8 @@ let
   # Package our nix generated shell defaults file into the shell so it reads them at startup.
   desktopShellSrc = pkgs.stdenvNoCC.mkDerivation {
     pname = "desktop-shell";
-    version = inputs.silere-shell.shortRev or "unknown";
-    src = inputs.silere-shell;
+    version = inputs.galene.shortRev or "unknown";
+    src = inputs.galene;
 
     dontConfigure = true;
     dontBuild = true;
@@ -142,6 +142,22 @@ let
     # Add the user profile's bin directory so the shell can find and launch apps
     # like Ghostty and wifitui. The shell hides the menu entry if it can't find them.
     + ":${config.home.profileDirectory}/bin";
+
+  migrateShellState = pkgs.writeShellApplication {
+    name = "desktop-shell-migrate-state";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      config_home="''${XDG_CONFIG_HOME:-$HOME/.config}"
+
+      if [ -e "$config_home/silere-shell" ] && [ ! -e "$config_home/galene" ]; then
+        mv -n "$config_home/silere-shell" "$config_home/galene"
+      fi
+
+      if [ -e "$config_home/matugen/silere-shell.json" ] && [ ! -e "$config_home/matugen/galene.json" ]; then
+        mv -n "$config_home/matugen/silere-shell.json" "$config_home/matugen/galene.json"
+      fi
+    '';
+  };
 in
 {
   options.local.hyprland.desktopShell = {
@@ -296,7 +312,7 @@ in
 
     dndBypassApps = lib.mkOption {
       type = lib.types.strMatching "[^[:cntrl:]]{0,512}";
-      default = "silere-shell,Hypr Shell";
+      default = "galene,Hypr Shell";
       description = "Comma-separated names of apps that can show notifications during Do Not Disturb.";
     };
 
@@ -597,6 +613,7 @@ in
       Install.WantedBy = [ hyprlandSessionTarget ];
 
       Service = {
+        ExecStartPre = "-${lib.getExe migrateShellState}";
         # Suppress two frequent warnings that the shell can't act on.
         # Use --log-rules so you can still enable debug logs with systemctl --user set-environment.
         ExecStart = "${lib.getExe' quickshellPackage "qs"} --log-rules \"quickshell.dbus.properties.warning=false;qt.qpa.wayland.textinput.warning=false\" -p ${desktopShellSrc}/share/desktop-shell/shell.qml";

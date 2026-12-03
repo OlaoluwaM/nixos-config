@@ -49,7 +49,7 @@ in
     # Give hyprlock and the custom shell lock each a PAM service so either can verify your password.
     security.pam.services = {
       hyprlock = { };
-      silere-lock = { };
+      galene-lock = { };
     };
 
     # # Give the session up to 10 seconds to lock before suspend. If the shell hasn't confirmed the lock after 3 seconds, the script starts hyprlock. That wait plus the time hyprlock needs can exceed the default 5 seconds.

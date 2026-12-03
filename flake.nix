@@ -52,13 +52,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # My fork of s3rven/silere-shell, the Quickshell/QML bar for the Hyprland
-    # profile. Fork-side NixOS-compat commits land on custom-branch. Upstream
+    # Galene (based on s3rven/silere-shell), the Quickshell/QML bar for the
+    # Hyprland profile. NixOS-compat commits land on main. Upstream
     # ships no flake and its packaging/ directory is AUR-only, so this is
     # pulled in as a plain source tree and packaged by
     # modules/home-manager/hyprland/modules/desktop-shell.nix instead.
-    silere-shell.url = "github:OlaoluwaM/silere-shell/custom-branch";
-    silere-shell.flake = false;
+    galene.url = "github:OlaoluwaM/galene/main";
+    galene.flake = false;
   };
 
   outputs =

@@ -163,8 +163,8 @@ the shell's notification server cannot respond. A second accepted request
 replaces the action and starts a new 60-second countdown. Lock, suspend, and
 hibernate keep Vicinae's default behavior.
 
-This integration requires a silere-shell revision that exposes the `power` IPC
-target. Commit and push the fork change, then re-lock the `silere-shell` input
+This integration requires a Galene revision that exposes the `power` IPC
+target. Commit and push the Galene change, then re-lock the `galene` input
 before deploying this configuration.
 
 ## Lock, Screen-Off, and Sleep
@@ -210,7 +210,7 @@ journalctl --user -u hypridle.service
 
 The shell's lock writes all its lines at one priority. Use `-g WARN` to see
 only its warnings. To see its debug lines, run
-`systemctl --user set-environment QT_LOGGING_RULES="silere.lock.debug=true"`,
+`systemctl --user set-environment QT_LOGGING_RULES="galene.lock.debug=true"`,
 then restart hypridle and lock with `Super+L`. The menu's Lock starts the
 lock through Hyprland, in Hyprland's environment, which that setting does not
 reach.
@@ -235,7 +235,7 @@ When an image is picked, `wallpaper-set <image-path>` does this:
    bar, the whole picture, and the corner the menu opens into under either
    bar (that corner also records its brightest tenth), measured after
    cover-fitting the image to the focused monitor. The result goes to
-   `~/.config/silere-shell/glass.json`.
+   `~/.config/galene/glass.json`.
    This step runs last and never fails the script; a bad sample leaves the
    shell on its previous one.
 

@@ -81,9 +81,9 @@ let
       version_check = false;
     };
 
-    templates."desktop-shell" = {
+    templates.galene = {
       input_path = "${cfg.commands.desktopShellPackage}/share/desktop-shell/matugen/matugen-theme.json";
-      output_path = "${config.xdg.configHome}/matugen/silere-shell.json";
+      output_path = "${config.xdg.configHome}/matugen/galene.json";
       mode = "Dark";
       type = "SchemeContent";
     };
@@ -156,7 +156,7 @@ in
     '';
 
     # The fork ships no installer, so this is the only writer of Matugen's
-    # [templates.desktop-shell] table. Home Manager links the generated TOML
+    # [templates.galene] table. Home Manager links the generated TOML
     # into Matugen's standard config location. The shell's
     # MatugenPalette.qml watches output_path and repaints when Matugen
     # rewrites it, so no shell restart is needed.

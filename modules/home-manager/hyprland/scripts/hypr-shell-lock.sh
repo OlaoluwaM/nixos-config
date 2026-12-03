@@ -382,8 +382,8 @@ ready_file="$ready_dir/ready"
 # text into the journal, and keeps the per-instance log Quickshell still writes
 # to the runtime directory sparse.
 setsid systemd-cat -t hypr-shell-lock env \
-	SILERE_LOCK_WRAPPER=1 \
-	SILERE_LOCK_READY_FILE="$ready_file" \
+	GALENE_LOCK_WRAPPER=1 \
+	GALENE_LOCK_READY_FILE="$ready_file" \
 	NO_COLOR=1 \
 	QS_DISABLE_CRASH_HANDLER=1 \
 	PATH="$DESKTOP_SHELL_PATH" \
