@@ -12,7 +12,7 @@ in
   config = lib.mkIf cfg.enable {
     systemd.user.services = {
 
-      # Watch PipeWire, the desktop's audio and video system. While media is playing, ask hypridle, the idle timer, to leave the session (Hyprland) unlocked. Restart the watcher if it fails.
+      # Service to watch PipeWire, the desktop's audio and video system. While media is playing, we ask hypridle, the idle timer, to leave the session (Hyprland) unlocked. Restart the watcher if it fails.
       hypr-shell-media-idle-inhibit = {
         Unit = {
           Description = "Inhibit idle while PipeWire media is playing";
@@ -27,11 +27,7 @@ in
         };
       };
 
-      # Caffeine keeps the session from going idle until you turn it off.
-      # systemd-inhibit holds that request while "sleep infinity" runs;
-      # stopping the service releases it, so hypridle can act again.
-      # commands.nix packages the helper that starts and stops this service.
-      # It also stops with the Hyprland session, so it cannot outlive logout.
+      # Caffeine starts this service to block automatic idle actions like screen locking. Turning Caffeine off or logging out stops the service and releases the block.
       hypr-shell-caffeine = {
         Unit = {
           Description = "Manual Hyprland idle inhibitor";
@@ -59,6 +55,7 @@ in
         };
       };
 
+      # Forward Hyprland session logs into the journal for durability across sessions
       hyprland-logs-to-journal = {
         Unit = {
           Description = "Forward Hyprland logs to the systemd journal";
@@ -71,7 +68,7 @@ in
         Service = {
           ExecStart = "${pkgs.coreutils}/bin/tail -n +1 -F %t/hypr/\${HYPRLAND_INSTANCE_SIGNATURE}/hyprland.log";
           StandardOutput = "journal";
-          SyslogIdentifier = "hyprland-logs-to-journal"; # This way the service can be id'd properly, not just as 'tail'
+          SyslogIdentifier = "hyprland-logs-to-journal"; # This way the service can be id'd properly, not just as '[tail]'
           Restart = "on-failure";
         };
       };
