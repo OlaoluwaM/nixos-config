@@ -269,29 +269,16 @@ in
             dim_strength = 0.3;
             blur = {
               enabled = true;
-              # Settings for frosted-glass effect for the shell's layer surfaces and the
-              # terminal's translucent background (other windows are opaque,
-              # so these global settings do nothing for them). A window is only
-              # frosted when it asks for blur over ext-background-effect-v1;
+              variant = "kawase";
 
-              # 8/3 gives a wide, soft
-              # frost instead of the tight smear 5/2 produced; vibrancy pulls
-              # the wallpaper's saturation up through the blur, which is what
-              # makes the glass read as tinted by the wallpaper rather than
-              # gray.
-              size = 8;
+              size = 12;
               passes = 3;
-              # Lifted with the shell's adaptive glass (fork ADR 0004): the
-              # shell thins and lifts its panes over dark wallpapers, and
-              # these give the blur behind them something to show.
+
+              brightness = 1.1;
               vibrancy = 0.6;
               vibrancy_darkness = 0.3;
-              brightness = 1.1;
-              # 0.57 blur variants layer a finish over the kawase blur above.
-              # "frost" is the static frosted-glass finish (no per-frame cost,
-              # unlike the animated ones such as water or aurora), tuned by
-              # the decoration:blur:glass:* defaults.
-              variant = "frost";
+
+              popups = true;
             };
             # Didn't like the shadow look
             shadow.enabled = false;
