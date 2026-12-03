@@ -205,7 +205,6 @@ in
     libpq
     libwebp
     lm_sensors
-    localsend
 
     meson
     # Celluloid brings its own mpv as the playback backend; this copy is for
@@ -221,6 +220,7 @@ in
     openssl
     ookla-speedtest
 
+    packet
     pandoc
     playerctl
     pgcli
