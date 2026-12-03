@@ -398,13 +398,11 @@ in
           }
           {
             match.class = "^(code|Code|codium|VSCodium)$";
-            no_blur = false;
             no_dim = true;
             opacity = "0.85 override 0.77 override 1.0 override";
           }
           {
-            match.class = "(obsidian|md.obsidian.Obsidian)";
-            no_blur = false;
+            match.class = "^(obsidian|md.obsidian.Obsidian)$";
             no_dim = true;
             opacity = "0.85 override 0.77 override 1.0 override";
           }
