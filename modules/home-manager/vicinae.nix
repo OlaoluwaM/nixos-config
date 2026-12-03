@@ -91,7 +91,6 @@ in
 
       extensions = [
         # Extensions can be found here: https://github.com/vicinaehq/extensions/tree/main/extensions
-        extensionPkgs.hypr-keybinds
         extensionPkgs.kde-connect
         extensionPkgs.nix
         extensionPkgs.number-converter
