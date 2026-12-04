@@ -269,6 +269,8 @@ in
             dim_inactive = true;
             dim_strength = 0.3;
 
+            # Set through trial and error. Requires a lot of tweaking. Only change if necessary
+            # and even then, accompany with a reason
             blur = {
               enabled = true;
               variant = "kawase";
