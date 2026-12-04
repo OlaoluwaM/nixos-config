@@ -265,18 +265,22 @@ in
           decoration = {
             rounding = 14;
             rounding_power = 3.5;
+
             dim_inactive = true;
             dim_strength = 0.3;
+
             blur = {
               enabled = true;
               variant = "kawase";
 
-              size = 12;
-              passes = 3;
+              size = 2;
+              passes = 6;
 
               brightness = 1;
-              vibrancy = 0.6;
-              vibrancy_darkness = 0.3;
+              noise = 0.025;
+
+              vibrancy = 0.4;
+              vibrancy_darkness = 0.55;
 
               popups = true;
             };
@@ -398,12 +402,10 @@ in
           }
           {
             match.class = "^(code|Code|codium|VSCodium)$";
-            no_dim = true;
             opacity = "0.85 override 0.77 override 1.0 override";
           }
           {
             match.class = "^(obsidian|md.obsidian.Obsidian)$";
-            no_dim = true;
             opacity = "0.85 override 0.77 override 1.0 override";
           }
           # No float rule for wifitui's terminal window (wifiEditCommand still
