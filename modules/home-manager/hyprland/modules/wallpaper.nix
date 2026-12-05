@@ -114,6 +114,8 @@ let
       unstable.matugen
       pkgs.imagemagick
       pkgs.coreutils
+      pkgs.file
+      pkgs.libnotify
       # hyprctl + jq: the glass sampler cover-fits the image to the focused
       # monitor's mode, the same way the screenshot and record scripts in
       # commands.nix read their capture geometry.
@@ -135,16 +137,18 @@ in
     # in commands.nix, and this file's header comment above).
     local.hyprland.commands.wallpaperSetScript = wallpaperSetScript;
 
-    # The stable wallpaper path must be a real, user-writable file --
-    # wallpaper-set overwrites it in place on every change, which a
-    # read-only Nix store symlink (the old xdg.configFile approach) cannot
-    # support. Home Manager only seeds it once: an existing file (this
+    # The stable wallpaper path must be a user-writable symlink to a
+    # user-writable copy -- wallpaper-set replaces both on every change, which
+    # a read-only Nix store symlink (the old xdg.configFile approach) cannot
+    # support. Home Manager only seeds them once: an existing path (this
     # profile's own prior choice, or a hand-picked one) is never clobbered.
+    # The placeholder is a PNG, so the seeded copy is <path>.png.
     home.activation.wallpaperSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [[ ! -e "${cfg.wallpaper}" ]]; then
         run mkdir -p $VERBOSE_ARG "$(dirname -- "${cfg.wallpaper}")"
-        run cp $VERBOSE_ARG "${placeholderWallpaper}" "${cfg.wallpaper}"
-        run chmod $VERBOSE_ARG u+w "${cfg.wallpaper}"
+        run cp $VERBOSE_ARG "${placeholderWallpaper}" "${cfg.wallpaper}.png"
+        run chmod $VERBOSE_ARG u+w "${cfg.wallpaper}.png"
+        run ln -sfn $VERBOSE_ARG "$(basename -- "${cfg.wallpaper}").png" "${cfg.wallpaper}"
       fi
     '';
 

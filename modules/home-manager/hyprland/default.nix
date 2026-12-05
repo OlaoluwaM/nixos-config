@@ -58,7 +58,7 @@ let
   # Keep the built-in default at a stable path outside any particular shell's
   # own config directory. hyprlock reads this same path, so the lock screen
   # must not depend on any shell being active before its background exists.
-  defaultWallpaperConfigPath = "hypr/wallpapers/default.png";
+  defaultWallpaperConfigPath = "hypr/wallpapers/current";
   defaultWallpaper = "${config.xdg.configHome}/${defaultWallpaperConfigPath}";
 
   # The shell's session-end script runs hyprshutdown with --no-exit and only goes on

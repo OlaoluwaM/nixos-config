@@ -2,9 +2,12 @@
 
 # Usage: wallpaper-set <image-path>
 #
-# Updates, in order: the live desktop background (awww), the stable path
-# hyprlock reads, the shell's matugen-derived theme, and the wallpaper sample
-# the shell's adaptive glass follows.
+# Updates, in order: the live desktop background (awww), the shell's
+# matugen-derived theme, the stable path the lock screens read, and the
+# wallpaper sample the shell's adaptive glass follows. A failure before the
+# stable path moves puts the previous wallpaper and theme back and says why in
+# a notification; the stable path moves last of the three so that a failure
+# never leaves the lock screen out of step with the desktop.
 
 if [ "$#" -ne 1 ]; then
 	echo "usage: wallpaper-set <image-path>" >&2
@@ -12,45 +15,105 @@ if [ "$#" -ne 1 ]; then
 fi
 
 src="$1"
-
-if [ ! -f "$src" ] || [ ! -r "$src" ]; then
-	echo "wallpaper-set: not a readable file: $src" >&2
-	exit 1
-fi
-
-awww img "$src" --transition-type grow --transition-duration 2 --transition-fps 60
-
 stable="$HYPR_WALLPAPER_PATH"
 stable_dir="$(dirname -- "$stable")"
+tmp=""
+link_tmp=""
+shown=0
+themed=0
 
-# Convert into a temporary file in the same directory as the stable path,
-# then rename over it. Rename is atomic on the same filesystem, so hyprlock
-# never observes a partially written file. Converting instead of copying also
-# means the stable path's .png extension always matches the pixel format.
-tmp="$(mktemp "$stable_dir/.wallpaper-set.XXXXXX.png")"
-trap 'rm -f "$tmp"' EXIT
+cleanup() {
+	if [ -n "$tmp" ]; then
+		rm -f -- "$tmp"
+	fi
+	if [ -n "$link_tmp" ]; then
+		rm -f -- "$link_tmp"
+	fi
+}
+trap cleanup EXIT
 
-# A source that already holds PNG pixels has the guaranteed format the comment
-# above relies on, so skip magick's full re-encode (a needless pass over a 4K
-# image on every single pick) and just copy the bytes. Decided by content, not
-# by name: a few wallpapers named .png carry JPEG bytes, and copying those by
-# extension put JPEG data at a path that promises PNG. Anything else goes
-# through magick to make the promise true.
-if [ "$(magick identify -format '%m' "${src}[0]" 2>/dev/null)" = "PNG" ]; then
-	cp -- "$src" "$tmp"
-else
-	magick "$src" "$tmp"
+fail() {
+	local reason="$1" summary="Wallpaper not changed"
+	trap - TERM INT HUP
+	if [ "$shown" = 1 ] && [ ! -e "$stable" ]; then
+		summary="Wallpaper change failed"
+		reason="$reason. There was no previous wallpaper to go back to."
+	fi
+	if [ "$shown" = 1 ] && [ -e "$stable" ]; then
+		if ! awww img "$stable" --transition-type grow --transition-duration 2 --transition-fps 60; then
+			reason="$reason. Restoring the previous wallpaper also failed."
+		fi
+	fi
+	if [ "$themed" = 1 ] && [ -e "$stable" ]; then
+		if ! matugen image "$stable" --source-color-index 0 -q; then
+			reason="$reason. Restoring the previous colors also failed."
+		fi
+	fi
+	notify-send --app-name=Wallpaper --urgency=critical "$summary" "$reason" || true
+	echo "wallpaper-set: $reason" >&2
+	exit 1
+}
+
+run() {
+	local what="$1" err
+	shift
+	if ! err="$("$@" 2>&1 >/dev/null)"; then
+		fail "$what${err:+: ${err##*$'\n'}}"
+	fi
+}
+
+trap 'fail "Stopped before it finished"' TERM INT HUP
+
+if [ ! -f "$src" ] || [ ! -r "$src" ]; then
+	fail "Not a readable file: $src"
 fi
 
-mv -f "$tmp" "$stable"
-trap - EXIT
+case "$(file -b -L --mime-type -- "$src")" in
+image/jpeg) ext=jpg ;;
+image/png | image/apng) ext=png ;;
+image/webp) ext=webp ;;
+image/bmp | image/x-ms-bmp) ext=bmp ;;
+*) fail "Not a JPEG, PNG, WebP or BMP image: $src" ;;
+esac
 
-# The retint runs last, after the stable path is already in sync with awww.
-# This script runs under `set -e`, so an ordering the other way around lets
-# a matugen failure (e.g. a template input missing from the shell package)
-# strand hyprlock on a stale image after the live desktop already swapped --
-# the lock screen must not depend on the theming pipeline being healthy.
-matugen image "$src" --source-color-index 0 -q
+target="$(basename -- "$stable").$ext"
+
+# Copy into a temporary file in the same directory as the stable path, renamed
+# into place once the desktop and theme have taken the image. Rename is atomic
+# on the same filesystem, so hyprlock never observes a partially written file.
+# The copy keeps the source's bytes and takes its extension from them, never
+# from the source's name: a few wallpapers named .png carry JPEG bytes. The
+# stable path itself is a symlink to that copy, swapped by a second rename, so
+# every reader keeps one fixed path while the file keeps its true extension.
+tmp="$(mktemp "$stable_dir/.wallpaper-set.XXXXXX")" || fail "Could not create a file in $stable_dir"
+run "Could not copy the image to $stable_dir" cp -- "$src" "$tmp"
+
+run "awww could not show the image" awww img "$src" --transition-type grow --transition-duration 2 --transition-fps 60
+shown=1
+
+themed=1
+run "matugen could not build colors from the image" matugen image "$src" --source-color-index 0 -q
+
+previous="$(readlink -- "$stable" || true)"
+run "Could not save the image for the lock screen" mv -f "$tmp" "$stable_dir/$target"
+tmp=""
+
+link_tmp="$stable_dir/.wallpaper-set.$$.link"
+if ! err="$({ ln -sfn -- "$target" "$link_tmp" && mv -fT "$link_tmp" "$stable"; } 2>&1)"; then
+	if [ "$previous" != "$target" ]; then
+		rm -f -- "$stable_dir/$target"
+		fail "Could not point $stable at the new image${err:+: ${err##*$'\n'}}"
+	fi
+	echo "wallpaper-set: could not refresh the link $stable, which already points at $target" >&2
+fi
+trap - TERM INT HUP
+
+current="$(readlink -- "$stable" || true)"
+for old in jpg png webp bmp; do
+	if [ "$(basename -- "$stable").$old" != "$current" ]; then
+		rm -f -- "$stable.$old" || echo "wallpaper-set: could not remove $stable.$old" >&2
+	fi
+done
 
 # One region of the fitted frame as a JSON object: mean luminance, standard
 # deviation (how busy it is) and its one-pixel tone. Every magick call is
@@ -117,7 +180,7 @@ sample_glass() {
 	menu_w="$(jq -n --argjson s "$scale" --argjson w "$width" '[400 * $s, $w] | min | floor')" || return 1
 	menu_h="$(jq -n --argjson h "$height" '$h * 0.72 | floor')" || return 1
 	fit="$(mktemp "${TMPDIR:-/tmp}/wallpaper-set.XXXXXX.miff")" || return 1
-	# The source, not the stable PNG: magick reads by content, so a mislabelled
+	# The source, not the stable copy: magick reads by content, so a mislabelled
 	# file samples fine, and the first frame covers animated formats.
 	if ! magick "${image}[0]" -alpha off -resize "${width}x${height}^" -gravity Center \
 		-extent "${width}x${height}" +repage "$fit"; then
@@ -143,4 +206,8 @@ sample_glass() {
 # Last, and never fatal: the retint above is what the lock screen and the
 # palette depend on, so a sampling failure must not abort it. The shell keeps
 # its previous sample, the same failure mode a stale palette already has.
-sample_glass "$src" || echo "wallpaper-set: glass sample failed; the shell keeps its last sample" >&2
+if ! sample_glass "$src"; then
+	echo "wallpaper-set: glass sample failed; the shell keeps its last sample" >&2
+	notify-send --app-name=Wallpaper "Glass not updated" \
+		"The wallpaper changed, but sampling it failed. The shell's glass keeps the previous wallpaper's values." || true
+fi

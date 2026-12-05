@@ -225,9 +225,12 @@ When an image is picked, `wallpaper-set <image-path>` does this:
 1. It checks that the image can be read.
 2. It gives the image to awww. awww uses a two-second `grow` animation at 60
    frames per second.
-3. It converts the image to PNG and saves it at
-   `~/.config/hypr/wallpapers/default.png` for hyprlock. An image that is
-   already PNG by content is copied as it is.
+3. It copies the image, without converting it, to
+   `~/.config/hypr/wallpapers/current.<ext>`, where the extension (`jpg`,
+   `png`, `webp` or `bmp`) comes from the image's content, not its name. It then
+   points the symlink `~/.config/hypr/wallpapers/current` at that copy, for
+   hyprlock and the shell's lock screen. Other formats are refused before
+   anything changes.
 4. It gives the image to Matugen. Matugen builds the dark `SchemeContent`
    colors used by the desktop shell.
 5. It samples the image for the shell's adaptive glass: mean luminance,
