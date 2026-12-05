@@ -30,6 +30,8 @@ Each file has one main job:
   with the other files.
 - `modules/compositor.nix` controls screens, the mouse, the keyboard, window
   rules, borders, blur, and animations.
+- `modules/dynamic-workspaces.nix` closes gaps in workspace numbers and lets
+  you swipe past the last workspace to create an empty one.
 - `modules/keybindings.nix` holds the normal keyboard and mouse shortcuts.
 - `modules/power.nix` routes Vicinae power commands through the shell countdown.
 - `modules/hyprlock.nix` controls the lock screen.

@@ -76,6 +76,7 @@ in
   imports = [
     ./modules/commands.nix
     ./modules/compositor.nix
+    ./modules/dynamic-workspaces.nix
     ./modules/hypridle.nix
     ./modules/hyprlock.nix
     # Disabled while Vicinae owns Alt+Tab through keybindings.nix. Keep the
