@@ -275,8 +275,8 @@ in
               enabled = true;
               variant = "kawase";
 
-              size = 2;
-              passes = 6;
+              size = 8;
+              passes = 4;
 
               brightness = 1;
               noise = 0.025;
