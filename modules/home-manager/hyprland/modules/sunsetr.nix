@@ -12,16 +12,15 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    # sunsetr's config (~/.config/sunsetr/sunsetr.toml) is deliberately not
-    # managed here. The daemon writes its own on first start (follow the sun,
-    # location detected from the timezone), and afterwards the shell's Night
-    # Light card and `sunsetr set` rewrite it, replacing even a store symlink
-    # with a plain file. A Nix-rendered file would also have to carry
-    # coordinates, because sunsetr refuses to start in sun mode without them.
-    #
-    # Its default dims the screen 10% at night. Running
-    # `sunsetr set night_gamma=100` once turns that off.
     home.packages = [ sunsetrPackage ];
+
+    # Edit sunsetr.toml in your dotfiles to keep Night Light settings across
+    # installations. For warm colors without dimming, set night_gamma = 100 there.
+    # Changes made with `sunsetr set` replace the file link with a local copy.
+    # Each machine keeps its coordinates in ~/.config/sunsetr/geo.toml.
+    xdg.configFile."sunsetr/sunsetr.toml" = lib.mkIf config.local.dotfiles.enable {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.local.dotfiles.dotsPath}/sunsetr/sunsetr.toml";
+    };
 
     # We create this unit to start sunsetr automatically when the Hyprland session starts
     systemd.user.services.sunsetr = {
