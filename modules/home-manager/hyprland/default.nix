@@ -23,8 +23,6 @@
 #   screenrecord, caffeine) and the local.hyprland.commands option tree
 # - modules/compositor.nix: compositor config (monitors, input, decoration,
 #   animations, window rules)
-# - modules/hyprshell.nix: the available, currently-disabled hyprshell
-#   Alt-Tab window switcher daemon
 # - modules/keybindings.nix: every Hyprland key chord
 # - modules/power.nix: Vicinae power requests through the shell countdown
 # - modules/hyprlock.nix: lock-screen look and behavior
@@ -79,10 +77,6 @@ in
     ./modules/dynamic-workspaces.nix
     ./modules/hypridle.nix
     ./modules/hyprlock.nix
-    # Disabled while Vicinae owns Alt+Tab through keybindings.nix. Keep the
-    # import here so restoring the dedicated hyprshell switcher is a one-line
-    # change rather than rediscovering how it was wired into the profile.
-    # ./modules/hyprshell.nix
     ./modules/keybindings.nix
     ./modules/power.nix
     ./modules/session-services.nix

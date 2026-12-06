@@ -8,8 +8,6 @@ called a compositor. The desktop also uses:
 - The desktop shell for the bar, menus, popups, and wallpaper picker.
 - Vicinae for the app launcher, clipboard history, and Alt+Tab window
   switcher.
-- An available hyprshell switcher module, currently disabled while Vicinae is
-  being evaluated for Alt+Tab.
 - hyprlock for the lock screen.
 - hypridle for lock, screen-off, and sleep timers.
 - sunsetr for warmer screen colors at night.
@@ -36,8 +34,6 @@ Each file has one main job:
 - `modules/power.nix` routes Vicinae power commands through the shell countdown.
 - `modules/hyprlock.nix` controls the lock screen.
 - `modules/hypridle.nix` controls what happens when the computer is left alone.
-- `modules/hyprshell.nix` packages and starts the dedicated Alt+Tab switcher;
-  its import is currently commented out in `default.nix`.
 - `modules/sunsetr.nix` installs sunsetr and starts it with the session; the
   shell's Night Light card owns its schedule and temperature.
 - `modules/session-services.nix` starts the media idle blocker, Caffeine, and
@@ -129,8 +125,6 @@ from the same place.
 - Press `Alt+Tab` to switch windows.
 
 `modules/keybindings.nix` maps `Alt+Tab` to Vicinae's searchable window list.
-The former hyprshell module remains in the tree, with its import commented out
-in `default.nix` for an easy rollback.
 
 ## Helper Scripts
 
@@ -312,4 +306,3 @@ nix build .#homeConfigurations."olaolu@boreas".activationPackage --no-link
 - [Hyprland wiki](https://wiki.hypr.land/)
 - [Vicinae docs](https://docs.vicinae.com/)
 - [Satty](https://github.com/Satty-org/Satty)
-- [hyprshell](https://github.com/H3rmt/hyprshell)

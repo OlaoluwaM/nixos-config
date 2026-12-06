@@ -321,9 +321,6 @@ let
     })
 
     # -- Windows -----------------------------------------------------------
-    # Vicinae's window switcher replaces the dynamic Alt+Tab binds from the
-    # disabled hyprshell module. Unlike hyprshell's hold-and-cycle switcher,
-    # this opens Vicinae's searchable window list for explicit selection.
     (mkDef {
       keys = "ALT + Tab";
       dsp = execDispatcher "${vicinaeCommand} 'vicinae://launch/wm/switch-windows'";
