@@ -203,7 +203,7 @@ in
     unstable.ncdu
     unstable.nil # For nix ide plugin
     unstable.nixd # For nix ide plugin
-    (callPackage ../../pkgs/notebooklm-mcp-cli { })
+    (unstable.callPackage ../../pkgs/notebooklm-mcp-cli { })
     unstable.noti
 
     unstable.obsidian

@@ -7,24 +7,17 @@
 
 # Derivation for https://github.com/jacob-bd/gemini-notebook-mcp-cli
 let
-  version = "0.15.7";
+  version = "0.16.10";
 
-  # nixos-26.05 backported anyio 4.15.1 (2026-10-23) without moving fastmcp
-  # off 3.2.3, and three of that release's stateful-proxy client tests now
-  # fail on disconnect with anyio's "exit a cancel scope that isn't the
-  # current task's" error, which fails the whole build. It is confined to
-  # fastmcp's proxy client, which this package doesn't use (it runs an MCP
-  # server). Skip that test file for this package only; drop the override
-  # once https://github.com/NixOS/nixpkgs/issues/580398 is fixed on the
-  # channel and a plain `python3Packages.fastmcp` builds again.
-  fastmcp = python3Packages.fastmcp.overridePythonAttrs (old: {
-    disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [
-      "tests/server/providers/proxy/test_stateful_proxy_client.py"
-    ];
-  });
+  # Remove this and the "pythonPackages" prefix once https://github.com/NixOS/nixpkgs/pull/563493 lands on nixpkgs unstable. We are now building this derivation using unstable
+  pythonPackages = python3Packages.overrideScope (
+    final: prev: {
+      mcp = final.mcp_1;
+    }
+  );
 in
 
-python3Packages.buildPythonApplication {
+pythonPackages.buildPythonApplication {
   pname = "notebooklm-mcp-cli";
   inherit version;
   pyproject = true;
@@ -33,29 +26,30 @@ python3Packages.buildPythonApplication {
     owner = "jacob-bd";
     repo = "gemini-notebook-mcp-cli";
     rev = "v${version}";
-    hash = "sha256-Fl9RHeDG+S69eyZuXiljl0mxusksLq2rWTw4Slu6CnM=";
+    hash = "sha256-7lXdxnEvC1sE/PGZu6clnspYVLGDWDtPR4oRZ7nLEHE=";
   };
 
-  build-system = with python3Packages; [
+  build-system = with pythonPackages; [
     hatchling
   ];
 
-  dependencies = [
-    fastmcp
-  ]
-  ++ (with python3Packages; [
-    httpx
-    pydantic
-    typer
-    rich
-    websocket-client
-    platformdirs
-    pyyaml
-    typing-extensions
-    filelock
-    questionary
-    tomlkit
-  ]);
+  dependencies = (
+    with pythonPackages;
+    [
+      httpx
+      pydantic
+      typer
+      rich
+      websocket-client
+      platformdirs
+      pyyaml
+      typing-extensions
+      filelock
+      questionary
+      tomlkit
+      fastmcp
+    ]
+  );
 
   pythonImportsCheck = [
     "notebooklm_tools"
