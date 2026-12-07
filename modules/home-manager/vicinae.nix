@@ -62,7 +62,7 @@ in
         launcher_window = {
           # Vicinae is a transient surface, so track the shell popup glass
           # opacity rather than the slightly more solid persistent bar.
-          opacity = config.local.hyprland.silere.glassOpacity;
+          opacity = config.local.hyprland.desktopShell.glassOpacity;
           # On Linux, Vicinae's blur material asks the compositor for
           # background blur. Hyprland's matching layer rule supplies the same
           # blur tuning used by the shell surfaces.
@@ -91,7 +91,6 @@ in
 
       extensions = [
         # Extensions can be found here: https://github.com/vicinaehq/extensions/tree/main/extensions
-        extensionPkgs.hypr-keybinds
         extensionPkgs.kde-connect
         extensionPkgs.nix
         extensionPkgs.number-converter
@@ -103,5 +102,17 @@ in
         extensionPkgs.wifi-commander
       ];
     };
+
+    # Home Manager's qt module (qt.enable in desktop.nix) exports
+    # QML2_IMPORT_PATH to every user service. It points at the profile's QML
+    # modules, which come from stable nixpkgs (Qt 6.11.2). Vicinae comes from
+    # its own flake and is built against a newer Qt (6.12.0 as of 0.30.0).
+    # With the variable set, Vicinae loads the profile's QtQuick plugins into
+    # its own Qt and segfaults when the window opens. Its wrapper already
+    # supplies the matching modules, so drop the variable for this unit only.
+    # Apps launched from Vicinae inherit its environment and lose the variable
+    # too. The two Qt versions can drift apart on any lock bump, so keep this
+    # even when they happen to match.
+    systemd.user.services.vicinae.Service.UnsetEnvironment = [ "QML2_IMPORT_PATH" ];
   };
 }

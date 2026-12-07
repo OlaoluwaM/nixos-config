@@ -11,11 +11,10 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    # GSConnect handles sms:/tel: links. Declared next to the extension that
-    # provides the desktop file (merged into the xdg.mimeApps set that
-    # desktop.nix enables); kept as associations rather than defaults,
-    # mirroring the Fedora setup. GSConnect cannot add them itself at runtime
-    # because Home Manager owns mimeapps.list.
+    # List GSConnect as an option for opening text-message (sms:) and phone
+    # (tel:) links. This keeps the same behavior as Fedora and leaves the
+    # default app choice alone. Home Manager manages the list of apps for
+    # each link type, so GSConnect can't add itself when it runs.
     xdg.mimeApps.associations.added = {
       "x-scheme-handler/sms" = "org.gnome.Shell.Extensions.GSConnect.desktop";
       "x-scheme-handler/tel" = "org.gnome.Shell.Extensions.GSConnect.desktop";

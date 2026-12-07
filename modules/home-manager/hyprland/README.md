@@ -5,14 +5,12 @@ This folder builds the Hyprland desktop.
 Hyprland is the program that draws and moves windows. This kind of program is
 called a compositor. The desktop also uses:
 
-- `silere-shell` for the bar, menus, popups, and wallpaper picker.
+- The desktop shell for the bar, menus, popups, and wallpaper picker.
 - Vicinae for the app launcher, clipboard history, and Alt+Tab window
   switcher.
-- An available hyprshell switcher module, currently disabled while Vicinae is
-  being evaluated for Alt+Tab.
 - hyprlock for the lock screen.
 - hypridle for lock, screen-off, and sleep timers.
-- hyprsunset for warmer screen colors at night.
+- sunsetr for warmer screen colors at night.
 
 Set `desktopProfile = "hyprland"` for the host in `flake.nix` to turn this
 desktop on.
@@ -30,16 +28,17 @@ Each file has one main job:
   with the other files.
 - `modules/compositor.nix` controls screens, the mouse, the keyboard, window
   rules, borders, blur, and animations.
+- `modules/dynamic-workspaces.nix` closes gaps in workspace numbers and lets
+  you swipe past the last workspace to create an empty one.
 - `modules/keybindings.nix` holds the normal keyboard and mouse shortcuts.
 - `modules/power.nix` routes Vicinae power commands through the shell countdown.
 - `modules/hyprlock.nix` controls the lock screen.
 - `modules/hypridle.nix` controls what happens when the computer is left alone.
-- `modules/hyprshell.nix` packages and starts the dedicated Alt+Tab switcher;
-  its import is currently commented out in `default.nix`.
-- `modules/hyprsunset.nix` controls the night color schedule.
+- `modules/sunsetr.nix` installs sunsetr and starts it with the session; the
+  shell's Night Light card owns its schedule and temperature.
 - `modules/session-services.nix` starts the media idle blocker, Caffeine, and
   the KDE Connect tray icon.
-- `modules/silere.nix` packages and starts `silere-shell`. It also sends the
+- `modules/desktop-shell.nix` packages and starts the desktop shell. It also sends the
   default shell settings into the package.
 - `modules/wallpaper.nix` joins awww, Matugen, and hyprlock into one wallpaper
   system.
@@ -50,18 +49,49 @@ Each file has one main job:
   the selected desktop when `local.antiburn.enable` is enabled.
 - `../deja-dup.nix` starts the Flatpak backup scheduler with this desktop.
 
+## Where Hyprland Comes From
+
+`lib/hyprland-source.nix` (at the repo root) decides where Hyprland and its
+screen-share portal come from. The NixOS module and the Home Manager profile
+both read it. Its last line picks `pkgs` (stable nixpkgs) or `unstable`
+(nixos-unstable); changing it moves the whole desktop to that source, because
+each source uses the same package names.
+
+Hyprland is not pinned to a version. It moves whenever that source's flake
+input is updated, including a `nix flake update` run for other packages. After
+such an update, check `hyprland.version` and test lock, idle, the bar, and
+screen-sharing.
+
+Workspace sharing (screen-share a whole workspace) needs
+`xdg-desktop-portal-hyprland` 1.5.0 or later. Check that the source ships it
+before switching.
+
+Helper scripts get `hyprctl` from the same package through
+`local.hyprland.commands.hyprlandPackage`.
+
 ## How Login Works
 
 ```text
-greetd -> tuigreet -> Hyprland -> hyprland.lua -> hyprland-session.target
+greetd -> tuigreet -> Hyprland -> hyprland-session.target
 ```
 
 `greetd` runs the login screen. `tuigreet` asks for the user name and password.
 It then starts Hyprland.
 
-Home Manager writes `~/.config/hypr/hyprland.lua`. That file starts
-`hyprland-session.target`. A target is a named group of background programs.
-This target starts and stops the desktop programs together.
+Hyprland starts `hyprland-session.target` by itself. A target is a named group
+of background programs. This target starts and stops the desktop programs
+together. When Hyprland exits, it stops `graphical-session.target`, and this
+target stops with it.
+
+`default.nix` defines the target itself, as a copy of the one Hyprland ships,
+so it does not depend on where a Hyprland package puts its files. Home
+Manager's own Hyprland session setup is turned off, because it would start the
+target a second time.
+
+Hyprland copies only some environment variables to the background programs.
+`default.nix` puts the others (`XDG_SESSION_TYPE`, `XDG_SESSION_DESKTOP`, and
+`WALLPAPERS_DIR`) in `~/.config/environment.d/`. Changes to these values take
+effect at the next login.
 
 The group includes the shell, Vicinae, wallpaper services, idle tools, KDE
 Connect icon, and keyring.
@@ -91,8 +121,6 @@ from the same place.
 - Press `Alt+Tab` to switch windows.
 
 `modules/keybindings.nix` maps `Alt+Tab` to Vicinae's searchable window list.
-The former hyprshell module remains in the tree, with its import commented out
-in `default.nix` for an easy rollback.
 
 ## Helper Scripts
 
@@ -108,9 +136,9 @@ makes the programs that each script needs available.
   Vicinae and reports failed requests.
 - `wallpaper-set` applies one image to the desktop, shell colors, lock
   screen, and the shell's glass sample.
-- `silere-lock` starts the lock screen. hypridle runs it for idle, `Super+L`
+- `hypr-shell-lock` starts the lock screen. hypridle runs it for idle, `Super+L`
   and sleep, and the shell menu's Lock entries run it directly (or ask
-  `loginctl lock-session` while the profile has no `silere-lock`, as after a
+  `loginctl lock-session` while the profile has no `hypr-shell-lock`, as after a
   rollback). It makes sure that only one lock runs at a time.
 
 ## Power Commands
@@ -127,8 +155,8 @@ the shell's notification server cannot respond. A second accepted request
 replaces the action and starts a new 60-second countdown. Lock, suspend, and
 hibernate keep Vicinae's default behavior.
 
-This integration requires a silere-shell revision that exposes the `power` IPC
-target. Commit and push the fork change, then re-lock the `silere-shell` input
+This integration requires a Galene revision that exposes the `power` IPC
+target. Commit and push the Galene change, then re-lock the `galene` input
 before deploying this configuration.
 
 ## Lock, Screen-Off, and Sleep
@@ -139,15 +167,18 @@ hypridle watches for keyboard and mouse use.
 - After 11 minutes, it turns the screens off.
 - After 15 minutes, it puts the computer to sleep.
 
+Waking up starts the timers again from zero, so a computer that wakes up by
+itself with nobody there goes back to sleep after another 15 minutes.
+
 Video or audio playback can block these timers. Caffeine can also block them
 until the user turns it off.
 
-Every lock goes through the `silere-lock` script: the timers, `Super+L`,
+Every lock goes through the `hypr-shell-lock` script: the timers, `Super+L`,
 sleep, and the shell menu's Lock entries. `local.hyprland.lockScreen` picks
 the lock screen it starts:
 
 - `"hyprlock"` (the default) starts hyprlock.
-- `"follow-shell"` starts the lock screen of `silere-shell`. If that lock does
+- `"follow-shell"` starts the desktop shell's lock screen. If that lock does
   not come up within 3 seconds, or stops before you unlock, hyprlock takes
   over. The session stays locked.
 
@@ -160,10 +191,10 @@ Each lock writes to the journal under one tag:
 
 ```sh
 # Every lock, step by step
-journalctl --user -t silere-lock
+journalctl --user -t hypr-shell-lock
 
 # Only the problems, such as each fallback to hyprlock
-journalctl --user -t silere-lock -p warning
+journalctl --user -t hypr-shell-lock -p warning
 
 # The requests that came through hypridle (idle, Super+L, sleep)
 journalctl --user -u hypridle.service
@@ -171,7 +202,7 @@ journalctl --user -u hypridle.service
 
 The shell's lock writes all its lines at one priority. Use `-g WARN` to see
 only its warnings. To see its debug lines, run
-`systemctl --user set-environment QT_LOGGING_RULES="silere.lock.debug=true"`,
+`systemctl --user set-environment QT_LOGGING_RULES="galene.lock.debug=true"`,
 then restart hypridle and lock with `Super+L`. The menu's Lock starts the
 lock through Hyprland, in Hyprland's environment, which that setting does not
 reach.
@@ -186,15 +217,20 @@ When an image is picked, `wallpaper-set <image-path>` does this:
 1. It checks that the image can be read.
 2. It gives the image to awww. awww uses a two-second `grow` animation at 60
    frames per second.
-3. It converts the image to PNG and saves it at
-   `~/.config/hypr/wallpapers/default.png` for hyprlock. An image that is
-   already PNG by content is copied as it is.
+3. It copies the image, without converting it, to
+   `~/.config/hypr/wallpapers/current.<ext>`, where the extension (`jpg`,
+   `png`, `webp` or `bmp`) comes from the image's content, not its name. It then
+   points the symlink `~/.config/hypr/wallpapers/current` at that copy, for
+   hyprlock and the shell's lock screen. Other formats are refused before
+   anything changes.
 4. It gives the image to Matugen. Matugen builds the dark `SchemeContent`
-   colors used by `silere-shell`.
+   colors used by the desktop shell.
 5. It samples the image for the shell's adaptive glass: mean luminance,
    texture and tone for the strip under a top bar, the strip under a bottom
-   bar, and the whole picture, measured after cover-fitting the image to the
-   focused monitor. The result goes to `~/.config/silere-shell/glass.json`.
+   bar, the whole picture, and the corner the menu opens into under either
+   bar (that corner also records its brightest tenth), measured after
+   cover-fitting the image to the focused monitor. The result goes to
+   `~/.config/galene/glass.json`.
    This step runs last and never fails the script; a bad sample leaves the
    shell on its previous one.
 
@@ -262,8 +298,7 @@ nix build .#homeConfigurations."olaolu@boreas".activationPackage --no-link
 
 ## Guides
 
-- [Home Manager Hyprland module](https://github.com/nix-community/home-manager/blob/release-26.05/modules/services/window-managers/hyprland.nix)
+- [Home Manager Hyprland module](https://github.com/nix-community/home-manager/blob/release-26.11/modules/services/window-managers/hyprland.nix)
 - [Hyprland wiki](https://wiki.hypr.land/)
 - [Vicinae docs](https://docs.vicinae.com/)
 - [Satty](https://github.com/Satty-org/Satty)
-- [hyprshell](https://github.com/H3rmt/hyprshell)

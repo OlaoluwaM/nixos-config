@@ -6,30 +6,16 @@
   ...
 }:
 
-# Beginner orientation:
+# This file defines Hyprland’s keyboard and mouse shortcuts. To add a shortcut,
+# put its keys, action, description, and group in bindDefs. Check the GNOME
+# profile first so the same action uses the same shortcut where practical.
 #
-# This module owns every Hyprland key chord: application launches,
-# screenshot/screenrecord binds, window management, workspace switching,
-# mouse drag/resize, and the hardware media/brightness keys. Window rules,
-# compositor config (input/general/decoration/animations/monitor), and
-# services stay in default.nix.
+# Home Manager uses bindDefs to configure Hyprland and build the searchable
+# shortcut list you can open with Super+/. Set viewer = false to hide a
+# shortcut from the list while keeping it active.
 #
-# Every chord is declared once in `bindDefs` below with a human description
-# and a group, and two artifacts derive from that single list:
-#   1. the Hyprland lua binds (the description rides along as a bind option,
-#      so `hyprctl binds` is self-documenting), and
-#   2. ~/.local/share/silere/keybinds.json, the data behind the shell's
-#      searchable keybindings viewer (silere.nix points its keybindsFile
-#      key here; Super+/ opens the viewer).
-# Entries with `viewer = false` bind without cluttering the viewer (the 20
-# generated workspace chords collapse into two synthetic rows instead), and
-# `viewerExtras` documents generated chords and gestures that do not have a
-# one-to-one entry in `bindDefs`, so the viewer still lists them.
-#
-# AGENTS.md's rule to keep equivalent GNOME and Hyprland keybindings on the
-# same chord applies here: before changing a binding, check the GNOME
-# profile and preserve parity unless a desktop-specific constraint requires
-# an intentional difference.
+# viewerExtras adds entries to the list. For example, it summarizes the 20
+# workspace shortcuts in two rows and lists the swipe gesture from compositor.nix.
 let
   cfg = config.local.hyprland;
   commands = cfg.commands;
@@ -37,30 +23,26 @@ let
   lua = lib.generators.mkLuaInline;
   luaString = builtins.toJSON;
   mod = "SUPER";
-  terminal = "kitty";
+  terminal = "ghostty";
 
   vicinaeCommand = lib.getExe' config.programs.vicinae.package "vicinae";
   brightnessCommand = lib.getExe pkgs.brightnessctl;
   wpctlCommand = lib.getExe' pkgs.wireplumber "wpctl";
   qsCommand = lib.getExe' commands.quickshellPackage "qs";
   colloidAppIcons = "${pkgs.colloid-icon-theme}/share/icons/Colloid-Dark/apps/scalable";
-  # `qs ipc` locates the running instance by config path, and this shell runs
-  # from a Nix store path (silere.nix's ExecStart -p flag), not the default
-  # config dir -- a bare `qs ipc call` finds nothing. Every IPC call must
-  # carry the same -p the service uses.
+
+  # Shortcuts use this command to talk to the running desktop shell. The -p
+  # flag points to the same shell.qml that desktop-shell.nix uses to start it.
   #
-  # The trailing `--` is load-bearing: quickshell 0.3.0's CLI only accepts
-  # positionals past <target> <function> after a separator, so any call that
-  # passes a function argument (`menu show notifications`) is rejected by the
-  # qs binary itself without it -- the shell never sees the call. Harmless on
-  # argument-less calls, so it lives here rather than per call site.
-  silereIpc = "${qsCommand} -p ${commands.silereShellPackage}/share/silere-shell/shell.qml ipc call --";
+  # The -- marks the end of command options. In `menu show notifications`,
+  # `menu` is the target, `show` is the function, and `notifications` is its argument.
+  desktopShellIpc = "${qsCommand} -p ${commands.desktopShellPackage}/share/desktop-shell/shell.qml ipc call --";
 
   execDispatcher = command: "hl.dsp.exec_cmd(${luaString command})";
 
-  # One definition per chord. `flags` holds Hyprland bind options (release,
-  # locked, mouse, ...); the description is merged in when the lua bind is
-  # rendered, so flags never need to carry it themselves.
+  # Each entry defines one shortcut. Use flags for options such as running
+  # the action when you release the key. Put the description in desc.
+  # toLuaBind adds it to the shortcut’s options when generating the Hyprland config.
   mkDef =
     {
       keys,
@@ -89,11 +71,12 @@ let
     ];
   };
 
-  # Match Hyprland's standard workspace bindings:
-  # Super+1..9 selects workspaces 1..9, Super+0 selects workspace 10.
-  # Adding Shift moves the focused window to that workspace. viewer = false:
-  # twenty near-identical rows would drown the viewer, so `viewerExtras`
-  # carries two collapsed rows for them instead.
+  # Press Super+1 through Super+9 to switch to workspaces 1 through 9.
+  # Super+0 selects workspace 10. Hold Shift with any of these shortcuts
+  # to move the focused window to that workspace.
+  #
+  # viewer = false hides the 20 individual shortcuts from the shortcut list.
+  # viewerExtras shows them in two rows: one for switching and one for moving windows.
   workspaceDefs = lib.concatMap (
     workspace:
     let
@@ -195,9 +178,9 @@ let
       desc = "Open clipboard history";
       group = "Launcher";
     })
-    # Opens the shell's own wallpaper picker via IPC (silere.nix's
+    # Opens the shell's own wallpaper picker via IPC (desktop-shell.nix's
     # wallpaperCommand feeds the actual apply step; this chord just opens
-    # the overlay): a frosted grid over local.hyprland.silere.wallpapersDir
+    # the overlay): a frosted grid over local.hyprland.desktopShell.wallpapersDir
     # ($WALLPAPERS_DIR, default.nix), click an image to apply it, Ctrl+F
     # filters by name, and a Random button inside the picker replaces the
     # old zero-input chord. This used to be a Vicinae script-command
@@ -209,7 +192,7 @@ let
     # them both.
     (mkDef {
       keys = "${mod} + SHIFT + W";
-      dsp = execDispatcher "${silereIpc} wallpapers toggle";
+      dsp = execDispatcher "${desktopShellIpc} wallpapers toggle";
       desc = "Open the wallpaper picker";
       group = "Launcher";
     })
@@ -277,7 +260,7 @@ let
     })
     (mkDef {
       keys = "${mod} + slash";
-      dsp = execDispatcher "${silereIpc} keybinds toggle";
+      dsp = execDispatcher "${desktopShellIpc} keybinds toggle";
       desc = "Show keyboard shortcuts";
       group = "Session";
     })
@@ -287,7 +270,7 @@ let
     # history is ALT+V.
     (mkDef {
       keys = "${mod} + V";
-      dsp = execDispatcher "${silereIpc} menu show notifications";
+      dsp = execDispatcher "${desktopShellIpc} menu show notifications";
       desc = "Show notifications";
       group = "Session";
     })
@@ -297,7 +280,7 @@ let
     # IPC has no per-tab toggle, so Escape closes.
     (mkDef {
       keys = "${mod} + U";
-      dsp = execDispatcher "${silereIpc} menu show settings";
+      dsp = execDispatcher "${desktopShellIpc} menu show settings";
       desc = "Open shell settings";
       group = "Session";
     })
@@ -308,22 +291,19 @@ let
     # user wants Home.)
     (mkDef {
       keys = "${mod} + Q";
-      dsp = execDispatcher "${silereIpc} menu toggle";
+      dsp = execDispatcher "${desktopShellIpc} menu toggle";
       desc = "Toggle the shell menu";
       group = "Session";
     })
 
     (mkDef {
       keys = "CTRL + ${mod} + O";
-      dsp = execDispatcher "${silereIpc} calendar toggle";
+      dsp = execDispatcher "${desktopShellIpc} calendar toggle";
       desc = "Toggle the calendar";
       group = "Session";
     })
 
     # -- Windows -----------------------------------------------------------
-    # Vicinae's window switcher replaces the dynamic Alt+Tab binds from the
-    # disabled hyprshell module. Unlike hyprshell's hold-and-cycle switcher,
-    # this opens Vicinae's searchable window list for explicit selection.
     (mkDef {
       keys = "ALT + Tab";
       dsp = execDispatcher "${vicinaeCommand} 'vicinae://launch/wm/switch-windows'";
@@ -497,7 +477,7 @@ let
     # are self-describing.
     (mkDef {
       keys = "XF86AudioRaiseVolume";
-      dsp = execDispatcher "${silereIpc} audio raise";
+      dsp = execDispatcher "${desktopShellIpc} audio raise";
       desc = "Raise the volume";
       group = "Hardware";
       flags = {
@@ -508,7 +488,7 @@ let
     })
     (mkDef {
       keys = "XF86AudioLowerVolume";
-      dsp = execDispatcher "${silereIpc} audio lower";
+      dsp = execDispatcher "${desktopShellIpc} audio lower";
       desc = "Lower the volume";
       group = "Hardware";
       flags = {
@@ -552,7 +532,7 @@ let
     # which playerctld's own last-active pick knows nothing about.
     (mkDef {
       keys = "XF86AudioPlay";
-      dsp = execDispatcher "${silereIpc} media playPause";
+      dsp = execDispatcher "${desktopShellIpc} media playPause";
       desc = "Play or pause media";
       group = "Hardware";
       flags.locked = true;
@@ -560,7 +540,7 @@ let
     })
     (mkDef {
       keys = "XF86AudioPause";
-      dsp = execDispatcher "${silereIpc} media playPause";
+      dsp = execDispatcher "${desktopShellIpc} media playPause";
       desc = "Play or pause media";
       group = "Hardware";
       flags.locked = true;
@@ -568,7 +548,7 @@ let
     })
     (mkDef {
       keys = "XF86AudioNext";
-      dsp = execDispatcher "${silereIpc} media next";
+      dsp = execDispatcher "${desktopShellIpc} media next";
       desc = "Next track";
       group = "Hardware";
       flags.locked = true;
@@ -576,7 +556,7 @@ let
     })
     (mkDef {
       keys = "XF86AudioPrev";
-      dsp = execDispatcher "${silereIpc} media previous";
+      dsp = execDispatcher "${desktopShellIpc} media previous";
       desc = "Previous track";
       group = "Hardware";
       flags.locked = true;
@@ -589,21 +569,21 @@ let
     # viewer.
     (mkDef {
       keys = "F4";
-      dsp = execDispatcher "${silereIpc} media playPause";
+      dsp = execDispatcher "${desktopShellIpc} media playPause";
       desc = "Play or pause media";
       group = "Hardware";
       flags.locked = true;
     })
     (mkDef {
       keys = "ALT + bracketright";
-      dsp = execDispatcher "${silereIpc} media next";
+      dsp = execDispatcher "${desktopShellIpc} media next";
       desc = "Next track";
       group = "Hardware";
       flags.locked = true;
     })
     (mkDef {
       keys = "ALT + bracketleft";
-      dsp = execDispatcher "${silereIpc} media previous";
+      dsp = execDispatcher "${desktopShellIpc} media previous";
       desc = "Previous track";
       group = "Hardware";
       flags.locked = true;
@@ -613,7 +593,7 @@ let
     # observe, so the OSD never appeared at the rails. Same 5% step.
     (mkDef {
       keys = "XF86MonBrightnessUp";
-      dsp = execDispatcher "${silereIpc} brightness raise";
+      dsp = execDispatcher "${desktopShellIpc} brightness raise";
       desc = "Raise the brightness";
       group = "Hardware";
       flags = {
@@ -624,7 +604,7 @@ let
     })
     (mkDef {
       keys = "XF86MonBrightnessDown";
-      dsp = execDispatcher "${silereIpc} brightness lower";
+      dsp = execDispatcher "${desktopShellIpc} brightness lower";
       desc = "Lower the brightness";
       group = "Hardware";
       flags = {
@@ -658,7 +638,7 @@ let
   ]
   # Super+Alt+W (wifi), Super+B (bluetooth), and
   # Super+Escape/XF86PowerOff (session) are intentionally unbound: their
-  # old shell targets are gone. They come back once the new silere shell
+  # old shell targets are gone. They come back once the new shell
   # surfaces them. Super+Q (settings) and Super+Shift+W (wallpapers) are
   # bound above.
   ++ lib.optionals enableAsusRogKeybindings [
@@ -680,7 +660,7 @@ let
     # with the shell down there is no airplane state to flip.
     (mkDef {
       keys = "F12";
-      dsp = execDispatcher "${silereIpc} airplane toggle";
+      dsp = execDispatcher "${desktopShellIpc} airplane toggle";
       desc = "Toggle airplane mode";
       group = "Hardware";
     })
@@ -719,21 +699,21 @@ in
       bind = map toLuaBind bindDefs;
     };
 
-    # The viewer data the shell's Keybinds service reads (silere.nix points
-    # local.hyprland.silere.keybindsFile here). Derived from bindDefs above,
+    # The viewer data the shell's Keybinds service reads (desktop-shell.nix points
+    # local.hyprland.desktopShell.keybindsFile here). Derived from bindDefs above,
     # so a chord and its documentation can never drift apart.
-    xdg.dataFile."silere/keybinds.json".text = builtins.toJSON viewerEntries;
+    xdg.dataFile."desktop-shell/keybinds.json".text = builtins.toJSON viewerEntries;
 
     # Third entry point into the viewer, alongside Super+slash and the qs CLI:
     # a desktop entry makes it launchable from Vicinae's app search ("Keyboard
     # Shortcuts"). Exec is the same IPC call the chord runs -- it toggles the
     # popup in the running shell rather than spawning anything, so the entry
-    # is safe to "launch" repeatedly. Lives here, not silere.nix, because the
+    # is safe to "launch" repeatedly. Lives here, not desktop-shell.nix, because the
     # viewer's other artifacts (chord, JSON) are declared in this module.
-    xdg.desktopEntries.silere-keybinds = {
+    xdg.desktopEntries.desktop-shell-keybinds = {
       name = "Keyboard Shortcuts";
       comment = "Search the Hyprland and shell keybindings";
-      exec = "${silereIpc} keybinds toggle";
+      exec = "${desktopShellIpc} keybinds toggle";
       # Vicinae does not resolve these semantic names through the active icon
       # theme, so use the matching Colloid application icon directly.
       icon = "${colloidAppIcons}/preferences-desktop-keyboard-shortcuts.svg";
@@ -744,15 +724,15 @@ in
       ];
     };
 
-    # Same reasoning as silere-keybinds above, aimed at the wallpaper picker:
+    # Same reasoning as desktop-shell-keybinds above, aimed at the wallpaper picker:
     # exists so Vicinae's app search ("Wallpapers") can launch the picker too,
     # not just the Super+Shift+W chord. Exec toggles the picker in the
     # running shell rather than spawning anything, so it is safe to "launch"
     # repeatedly.
-    xdg.desktopEntries.silere-wallpapers = {
+    xdg.desktopEntries.desktop-shell-wallpapers = {
       name = "Wallpapers";
       comment = "Pick a wallpaper from the shell's frosted grid";
-      exec = "${silereIpc} wallpapers toggle";
+      exec = "${desktopShellIpc} wallpapers toggle";
       icon = "${colloidAppIcons}/preferences-desktop-wallpaper.svg";
       terminal = false;
       categories = [

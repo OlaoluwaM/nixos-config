@@ -2,10 +2,14 @@
   config,
   lib,
   pkgs,
+  inputs,
+  unstable,
   ...
 }:
 let
   cfg = config.local.hyprland;
+
+  hyprlandPackages = import ../../lib/hyprland-source.nix { inherit inputs unstable pkgs; };
 in
 {
   options.local.hyprland = {
@@ -18,10 +22,13 @@ in
 
   config = lib.mkIf cfg.enable {
 
-    # This enables the compositor package, the Hyprland session files, and
+    # Enable the compositor package, the Hyprland session files, and
     # XWayland support for older apps that still speak X11.
     programs.hyprland = {
       enable = true;
+      # Both from the same set, so the compositor and portal stay built against each other
+      package = hyprlandPackages.hyprland;
+      portalPackage = hyprlandPackages.xdg-desktop-portal-hyprland;
       xwayland = {
         enable = true;
       };
@@ -33,53 +40,31 @@ in
       NIXOS_OZONE_WL = "1";
     };
 
-    # Nautilus and other GTK/GNOME apps store settings in dconf. GNOME enables
-    # this automatically; a standalone Hyprland session needs it explicitly.
+    # Nautilus and other GTK/GNOME apps store settings in dconf. GNOME enables this automatically. A standalone Hyprland session needs to set it explicitly.
     programs.dconf.enable = true;
     local.greet.enable = lib.mkDefault true;
 
-    # This does not install hyprlock or hypridle. It only allows a PAM service
-    # named `hyprlock` to authenticate the user at the lock screen. The actual
-    # lock/idle programs are configured in Home Manager.
-    #
-    # `silere-lock` does the same for silere-shell's own lock screen, which
-    # authenticates under its own service name. Without it that lock comes up
-    # but can never accept a password.
+    # Give hyprlock and the custom shell lock each a PAM service so either can verify your password.
     security.pam.services = {
       hyprlock = { };
-      silere-lock = { };
+      galene-lock = { };
     };
 
-    # hypridle holds suspend back until the session is locked (inhibit_sleep
-    # in hypridle.nix) with a logind delay inhibitor, and logind ignores that
-    # inhibitor after InhibitDelayMaxSec (5s by default). A cold start of the
-    # shell's lock, its 3s confirmation window and a hyprlock fallback can
-    # together take longer, so allow 10s.
+    # Give the session up to 10 seconds to lock before suspend. If the shell hasn't confirmed the lock after 3 seconds, the script starts hyprlock. That wait plus the time hyprlock needs can exceed the default 5 seconds.
     services.logind.settings.Login.InhibitDelayMaxSec = 10;
 
-    # Nautilus uses GVfs for trash, removable devices, and common virtual file
-    # systems. GNOME enables this for us; Hyprland does not.
+    # Nautilus uses GVfs for trash, removable devices, and common virtual filesystems. GNOME enables this for us. For Hyprland we need to enable it explicitly.
     services.gvfs.enable = true;
     services.udisks2.enable = true;
 
-    # silere-shell's battery widget reads Quickshell.Services.UPower, which
-    # talks to the system UPower daemon over D-Bus. GNOME pulls UPower in
-    # implicitly; without it here, the shell sees no battery at all and the
-    # bar pill never renders, on AC or on battery.
+    # The battery widget uses Quickshell.Services.UPower to read battery status from UPower over D-Bus. GNOME enables UPower automatically, but we enable it explicitly for Hyprland. Battery widget is hidden on the shell if this is not enabled
     services.upower.enable = true;
 
-    # Same story for the shell's bluetooth pill and menu controls: they speak
-    # to BlueZ over D-Bus via Quickshell.Bluetooth, and nothing else in this
-    # profile pulls BlueZ in. Without it the adapter never appears and the
-    # widget's availability gate keeps it hidden.
+    # Enable BlueZ so our shell's Bluetooth widget and menu can find the hardware bluetooth controls through Quickshell.Bluetooth over D-Bus. Widget is hidden on the shell if this is not enabled
     hardware.bluetooth.enable = true;
 
     # Installs KDE Connect and opens its discovery/transfer port range
-    # (1714-1764 TCP+UDP) in the firewall -- phone pairing is dead in the
-    # water without the ports, and this module is the one place that owns
-    # both halves. The session side (indicator + daemon on the Hyprland
-    # session target) lives in home-manager/hyprland/modules/
-    # session-services.nix; its SNI item surfaces in the shell's tray popup.
+    # (1714-1764 TCP+UDP) in the firewall. Also see home-manager/hyprland/modules/session-services.nix;
     programs.kdeconnect.enable = true;
 
     xdg.portal = {

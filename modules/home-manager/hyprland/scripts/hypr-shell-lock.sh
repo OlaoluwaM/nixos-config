@@ -6,8 +6,8 @@
 # in an unlocked session, a failure never leaves a session nobody can unlock,
 # and there are never two lock clients at once.
 #
-# SILERE_LOCK_SCREEN picks the lock (local.hyprland.lockScreen): "hyprlock",
-# or "follow-shell" for silere-shell's own lock with hyprlock as its fallback.
+# HYPR_SHELL_LOCK_SCREEN picks the lock (local.hyprland.lockScreen): "hyprlock",
+# or "follow-shell" for the shell's own lock with hyprlock as its fallback.
 #
 # writeShellApplication runs this under `set -euo pipefail`, so anything that
 # may fail is captured (`rc=0; cmd || rc=$?`). An abort at the wrong moment
@@ -18,7 +18,7 @@
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 
 # Decisions go to the journal at real priorities, so
-# `journalctl --user -t silere-lock -p warning` lists every fallback. Once
+# `journalctl --user -t hypr-shell-lock -p warning` lists every fallback. Once
 # the lock descriptor is open the logger runs with it closed, like every
 # other child. stderr is the last resort, and it is often a journal stream
 # too, so it can be gone exactly when the journal is: a failed or broken write
@@ -29,13 +29,13 @@ log() {
 	local priority="$1"
 	shift
 	if [ -n "${lockfd:-}" ]; then
-		timeout 1 systemd-cat -t silere-lock -p "$priority" printf '%s\n' "$*" {lockfd}>&- && return 0
+		timeout 1 systemd-cat -t hypr-shell-lock -p "$priority" printf '%s\n' "$*" {lockfd}>&- && return 0
 	else
-		timeout 1 systemd-cat -t silere-lock -p "$priority" printf '%s\n' "$*" && return 0
+		timeout 1 systemd-cat -t hypr-shell-lock -p "$priority" printf '%s\n' "$*" && return 0
 	fi
 	(
 		trap '' PIPE
-		timeout 1 printf 'silere-lock: %s\n' "$*" >&2
+		timeout 1 printf 'hypr-shell-lock: %s\n' "$*" >&2
 	) || true
 }
 
@@ -63,12 +63,12 @@ locked_state() {
 # one of them sees the other. An inner run that sees "abandoned" exits 75 at
 # once; an outer run that sees "started" waits for the inner one, and locks
 # unscoped itself only if that inner run exited 75.
-if [ -z "${SILERE_LOCK_SCOPE_DIR:-}" ]; then
+if [ -z "${HYPR_SHELL_LOCK_SCOPE_DIR:-}" ]; then
 	scope_dir=""
 	rc=0
-	scope_dir="$(mktemp -d "$runtime_dir/silere-lock-scope.XXXXXX")" || rc=$?
+	scope_dir="$(mktemp -d "$runtime_dir/hypr-shell-lock-scope.XXXXXX")" || rc=$?
 	if [ "$rc" -eq 0 ]; then
-		SILERE_LOCK_SCOPE_DIR="$scope_dir" systemd-run --user --scope --collect --quiet -- "$0" "$@" &
+		HYPR_SHELL_LOCK_SCOPE_DIR="$scope_dir" systemd-run --user --scope --collect --quiet -- "$0" "$@" &
 		run_pid=$!
 		i=0
 		while [ ! -e "$scope_dir/started" ] && kill -0 "$run_pid" 2>/dev/null && [ "$i" -lt 20 ]; do
@@ -100,13 +100,13 @@ if [ -z "${SILERE_LOCK_SCOPE_DIR:-}" ]; then
 		log warning "could not create a scope marker in $runtime_dir; locking without a scope"
 	fi
 else
-	: >"$SILERE_LOCK_SCOPE_DIR/started" || true
-	if [ -e "$SILERE_LOCK_SCOPE_DIR/abandoned" ]; then
-		rm -rf -- "$SILERE_LOCK_SCOPE_DIR" || true
+	: >"$HYPR_SHELL_LOCK_SCOPE_DIR/started" || true
+	if [ -e "$HYPR_SHELL_LOCK_SCOPE_DIR/abandoned" ]; then
+		rm -rf -- "$HYPR_SHELL_LOCK_SCOPE_DIR" || true
 		log info "this scope started after its run gave up on it and locked without one; leaving the lock to that run"
 		exit 75
 	fi
-	unset SILERE_LOCK_SCOPE_DIR
+	unset HYPR_SHELL_LOCK_SCOPE_DIR
 fi
 
 # 2. One lock at a time. The flock sits on a dedicated descriptor, held for
@@ -114,7 +114,7 @@ fi
 # it started. Every child gets it closed ({lockfd}>&-): anything that outlived
 # the wrapper while holding it would make every later lock request skip.
 rc=0
-exec {lockfd}>"$runtime_dir/silere-lock.lock" || rc=$?
+exec {lockfd}>"$runtime_dir/hypr-shell-lock.lock" || rc=$?
 guarded=1
 if [ "$rc" -ne 0 ]; then
 	# Lock unguarded rather than not at all. The descriptor still has to exist,
@@ -125,7 +125,7 @@ if [ "$rc" -ne 0 ]; then
 	if [ "$rc" -ne 0 ]; then
 		exec hyprlock
 	fi
-	log warning "could not open $runtime_dir/silere-lock.lock; locking without the one-lock guard"
+	log warning "could not open $runtime_dir/hypr-shell-lock.lock; locking without the one-lock guard"
 fi
 
 if [ "$guarded" -eq 1 ]; then
@@ -305,9 +305,9 @@ lock_with_hyprlock() {
 	local attempt=1 rc i client
 	while :; do
 		rc=0
-		timeout 1 systemd-cat -t silere-lock true {lockfd}>&- || rc=$?
+		timeout 1 systemd-cat -t hypr-shell-lock true {lockfd}>&- || rc=$?
 		if [ "$rc" -eq 0 ]; then
-			systemd-cat -t silere-lock hyprlock {lockfd}>&- &
+			systemd-cat -t hypr-shell-lock hyprlock {lockfd}>&- &
 			client=$!
 			if ! became_hyprlock "$client"; then
 				log warning "systemd-cat did not start hyprlock within 1s; starting it without the journal"
@@ -343,7 +343,7 @@ lock_with_hyprlock() {
 	done
 }
 
-if [ "${SILERE_LOCK_SCREEN:-hyprlock}" != follow-shell ]; then
+if [ "${HYPR_SHELL_LOCK_SCREEN:-hyprlock}" != follow-shell ]; then
 	log info "locking with hyprlock"
 	lock_with_hyprlock
 	exit 0
@@ -362,7 +362,7 @@ fall_back() {
 # 3. Start the shell's lock. The ready file lives in a fresh directory so a
 # file left from an earlier lock can never read as this one being up.
 rc=0
-ready_dir="$(mktemp -d "$runtime_dir/silere-lock-ready.XXXXXX" {lockfd}>&-)" || rc=$?
+ready_dir="$(mktemp -d "$runtime_dir/hypr-shell-lock-ready.XXXXXX" {lockfd}>&-)" || rc=$?
 if [ "$rc" -ne 0 ]; then
 	ready_dir=""
 	fall_back "could not create a ready directory in $runtime_dir"
@@ -381,13 +381,13 @@ ready_file="$ready_dir/ready"
 # --no-detailed-logs keeps Quickshell's PAM helper from relaying PAM's prompt
 # text into the journal, and keeps the per-instance log Quickshell still writes
 # to the runtime directory sparse.
-setsid systemd-cat -t silere-lock env \
-	SILERE_LOCK_WRAPPER=1 \
-	SILERE_LOCK_READY_FILE="$ready_file" \
+setsid systemd-cat -t hypr-shell-lock env \
+	GALENE_LOCK_WRAPPER=1 \
+	GALENE_LOCK_READY_FILE="$ready_file" \
 	NO_COLOR=1 \
 	QS_DISABLE_CRASH_HANDLER=1 \
-	PATH="$SILERE_SHELL_PATH" \
-	"$SILERE_LOCK_QS" --no-detailed-logs -p "$SILERE_LOCK_QML" {lockfd}>&- &
+	PATH="$DESKTOP_SHELL_PATH" \
+	"$HYPR_SHELL_LOCK_QS" --no-detailed-logs -p "$HYPR_SHELL_LOCK_QML" {lockfd}>&- &
 pid=$!
 
 # 4. Confirm it: up to 3s for the ready file. `hyprctl locked` is no

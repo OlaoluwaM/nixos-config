@@ -8,19 +8,21 @@ let
   cfg = config.local.hyprland;
   commands = cfg.commands;
 
-  # The shell owns the countdown and the eventual shutdown. If it cannot
-  # show that confirmation, report the failure without ending the session.
+  # When you choose Restart, Shut Down, or Log Out in Vicinae, this script
+  # asks the desktop shell to start its countdown. The shell carries out the
+  # action. If the request fails or times out, the script reports the problem.
   powerRequestScript = pkgs.writeShellApplication {
     name = "hypr-shell-power-request";
     runtimeInputs = [
       commands.quickshellPackage
       pkgs.coreutils
-      # Keep the compositor notification available when the shell is down.
-      pkgs.hyprland
+
+      # Provides hyprctl so Hyprland can display errors if notify-send fails or times out.
+      commands.hyprlandPackage
       pkgs.libnotify
     ];
     # Target the same packaged shell.qml that the shell service starts.
-    runtimeEnv.SILERE_SHELL_QML = "${commands.silereShellPackage}/share/silere-shell/shell.qml";
+    runtimeEnv.DESKTOP_SHELL_QML = "${commands.desktopShellPackage}/share/desktop-shell/shell.qml";
     text = builtins.readFile ../scripts/hypr-shell-power-request.sh;
   };
 

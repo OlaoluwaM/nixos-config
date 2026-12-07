@@ -69,7 +69,7 @@ let
   favoriteApps = [
     "firefox.desktop"
     "obsidian.desktop"
-    "kitty.desktop"
+    "com.mitchellh.ghostty.desktop"
     "com.obsproject.Studio.desktop"
     "com.github.neithern.g4music.desktop"
   ]

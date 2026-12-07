@@ -23,23 +23,21 @@
 #   screenrecord, caffeine) and the local.hyprland.commands option tree
 # - modules/compositor.nix: compositor config (monitors, input, decoration,
 #   animations, window rules)
-# - modules/hyprshell.nix: the available, currently-disabled hyprshell
-#   Alt-Tab window switcher daemon
 # - modules/keybindings.nix: every Hyprland key chord
 # - modules/power.nix: Vicinae power requests through the shell countdown
 # - modules/hyprlock.nix: lock-screen look and behavior
 # - modules/hypridle.nix: idle locking behavior
-# - modules/hyprsunset.nix: display color temperature schedule
+# - modules/sunsetr.nix: the night light daemon the shell's card controls
 # - modules/session-services.nix: extra Hyprland-session user services
-# - modules/silere.nix: the silere-shell Quickshell bar (packaging + user
+# - modules/desktop-shell.nix: the Quickshell desktop shell (packaging + user
 #   service)
 # - modules/wallpaper.nix: the wallpaper pipeline (awww + matugen + hyprlock's
 #   stable path) and the Vicinae wallpaper commands
 # - modules/zathura.nix: MuPDF-backed document viewing and its glass theme
 #
-# silere-shell is the sole shell for this profile -- there is no backend
+# The desktop shell is the sole shell for this profile -- there is no backend
 # option, unlike the old Caffyne/Quickshell split this profile tore down.
-# silere.nix declares its first-generation defaults; the shell's own
+# desktop-shell.nix declares its first-generation defaults; the shell's own
 # Settings UI can still override any of them per-key at runtime.
 #
 # Home Manager source/options:
@@ -58,10 +56,10 @@ let
   # Keep the built-in default at a stable path outside any particular shell's
   # own config directory. hyprlock reads this same path, so the lock screen
   # must not depend on any shell being active before its background exists.
-  defaultWallpaperConfigPath = "hypr/wallpapers/default.png";
+  defaultWallpaperConfigPath = "hypr/wallpapers/current";
   defaultWallpaper = "${config.xdg.configHome}/${defaultWallpaperConfigPath}";
 
-  # silere's session-end script runs hyprshutdown with --no-exit and only goes on
+  # The shell's session-end script runs hyprshutdown with --no-exit and only goes on
   # to reboot or power off when it finished. Stock hyprshutdown exits 0 on Cancel
   # too, and the log it falls back on can be forged by an app's window class, so
   # this patch makes Cancel exit 2. It also ends with _Exit: returning from main
@@ -76,17 +74,14 @@ in
   imports = [
     ./modules/commands.nix
     ./modules/compositor.nix
+    ./modules/dynamic-workspaces.nix
     ./modules/hypridle.nix
     ./modules/hyprlock.nix
-    # Disabled while Vicinae owns Alt+Tab through keybindings.nix. Keep the
-    # import here so restoring the dedicated hyprshell switcher is a one-line
-    # change rather than rediscovering how it was wired into the profile.
-    # ./modules/hyprshell.nix
-    ./modules/hyprsunset.nix
     ./modules/keybindings.nix
     ./modules/power.nix
     ./modules/session-services.nix
-    ./modules/silere.nix
+    ./modules/desktop-shell.nix
+    ./modules/sunsetr.nix
     ./modules/wallpaper.nix
     ./modules/zathura.nix
     ../vicinae.nix
@@ -107,9 +102,9 @@ in
       '';
     };
 
-    # Every lock goes through the silere-lock wrapper either way (see
+    # Every lock goes through the hypr-shell-lock wrapper either way (see
     # commands.nix); this only picks what it starts. hyprlock stays the
-    # default until silere-shell's own lock is proven on this machine, so
+    # default until the shell's own lock is proven on this machine, so
     # going back is this one line.
     lockScreen = lib.mkOption {
       type = lib.types.enum [
@@ -119,7 +114,7 @@ in
       default = "hyprlock";
       description = ''
         Which lock screen the session uses. "hyprlock" runs hyprlock.
-        "follow-shell" runs silere-shell's own lock and falls back to
+        "follow-shell" runs the shell's own lock and falls back to
         hyprlock whenever that lock fails to come up or ends without an
         unlock.
       '';
@@ -131,7 +126,7 @@ in
     local.vicinae.systemd.target = hyprlandSessionTarget;
 
     # Tells Home Manager which user systemd target represents "the Hyprland
-    # desktop session is running." Services such as hypridle, hyprsunset, and
+    # desktop session is running." Services such as hypridle, sunsetr, and
     # Vicinae attach themselves to this same target, so they start when
     # Hyprland starts and stop when the Hyprland session stops. Without one
     # shared target, each service would need its own separate start/stop
@@ -171,10 +166,35 @@ in
     # Caveat: environment.d is only read when the systemd user manager itself
     # starts, not on every `home-manager switch`. An already-running session
     # will not pick this up until the next login.
-    systemd.user.sessionVariables.WALLPAPERS_DIR = wallpapersDir;
+    #
+    # The two XDG_SESSION_* values sit here for the same reason: Hyprland's
+    # own environment import (see compositor.nix) leaves them out, and
+    # services and the apps they launch used to get them from Home Manager's
+    # hyprland.start hook, which is gone. Static values are fine because
+    # this module only exists in the Hyprland profile.
+    systemd.user.sessionVariables = {
+      WALLPAPERS_DIR = wallpapersDir;
+      XDG_SESSION_TYPE = "wayland";
+      XDG_SESSION_DESKTOP = "Hyprland";
+    };
+
+    # The session target Hyprland (0.57+) starts on launch, defined here
+    # rather than linked from the package: where a build installs the unit
+    # (the flake puts it under share/, NixOS only looks in lib/) varies by
+    # package source, and this way switching sources in lib/hyprland-source.nix
+    # can't lose it. Mirrors upstream's systemd/hyprland-session.target:
+    # BindsTo stops it, and the services PartOf it, when Hyprland's exit
+    # stops graphical-session.target; PropagatesStopTo works the other way.
+    systemd.user.targets.hyprland-session.Unit = {
+      Description = "Hyprland session";
+      BindsTo = [ "graphical-session.target" ];
+      Wants = [ "graphical-session-pre.target" ];
+      After = [ "graphical-session-pre.target" ];
+      PropagatesStopTo = [ "graphical-session.target" ];
+    };
 
     # Same value, exposed as a commands.nix option (see the re-plumb comment
-    # on commands.wallpaperSetScript) so silere.nix's wallpapersDir default
+    # on commands.wallpaperSetScript) so desktop-shell.nix's wallpapersDir default
     # -- what the shell's picker scans -- reads this exact expression
     # instead of a second, potentially divergent copy of it.
     local.hyprland.commands.wallpapersDir = wallpapersDir;
@@ -216,7 +236,7 @@ in
       slurp
       wayland-pipewire-idle-inhibit
       # TUIs behind the shell's escape-hatch rows: wifitui for the wifi
-      # details view (local.hyprland.silere.wifiEditCommand, themed by the
+      # details view (local.hyprland.desktopShell.wifiEditCommand, themed by the
       # catppuccin mocha theme.toml declared below), bluetui for the
       # bluetooth details view (btEditCommand). Both open as normal tiles.
       bluetui

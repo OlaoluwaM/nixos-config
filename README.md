@@ -1,125 +1,99 @@
 # NixOS Setup
 
-Based off the minimal startup config in [this repo](https://github.com/Misterio77/nix-starter-configs)
+This repo holds my full Nixos configuration for all my machines. The layout is based on this minimal [Nix starter config](https://github.com/Misterio77/nix-starter-configs).
 
-## Usage
+## Repo layout
 
-> [!note]
-> All `nixos-rebuild` or `home-manager` commands must reference the flake (using `--flake`) to work as you'd expect.
+- [`flake.nix`](flake.nix): inputs, and the entry points for the NixOS system and the standalone Home Manager configuration. Though I also have home-manager running as a nixos module so I only need on build command.
+- [`hosts/`](hosts/): settings for each machine, including their hardware configurations. Each machine has its own folder there. Machine-specific notes live in that folder's README, for example [`hosts/boreas/README.md`](hosts/boreas/README.md) for ROG Control Center on Boreas.
+- [`home/`](home/): User configurations.
+- [`modules/`](modules/): reusable pieces, split into modules for `nixos/` (system) and modules for `home-manager/` (user).
+- [`pkgs/`](pkgs/): Custom derivations for applications not available in Nixpkgs.
+- [`scripts/`](scripts/): Install and maintenance scripts.
 
-Clone this repo in the `$HOME` directory.
+## First install
 
-**Then for the first time only, following a fresh installation of NixOS, run the script `scripts/fresh-install-first-rebuild-switch.sh`. It will do two things:**
-
-1. Refresh the `hardware-configuration.nix` module in `hosts/$HOST` so it aligns with what NixOS expects
-2. Run `nixos-rebuild switch --flake ...`, which activates both the NixOS and Home Manager configurations.
-
-From then on, home manager is integrated into the NixOS configuration, so every subsequent `nixos-rebuild switch` also applies the user's Home Manager configuration. Here is what the full command looks like:
-
-- `sudo nixos-rebuild switch --flake $HOME/nixos-config#hostname`
-- `sudo nixos-rebuild switch --flake "$HOME/nixos-config#hostname"`
-- `sudo nixos-rebuild switch --flake ~/nixos-config#hostname`
-- `cd ~/nixos-config` then run `sudo nixos-rebuild switch --flake .#hostname`
-
-The first NixOS switch also installs the flake-pinned `home-manager` CLI in the user's NixOS profile so no separate Home Manager initialization is required. In other words, you can immediately start using the standalone home-manager cli to apply user-configuration changes if necessary after the first `nixos-rebuild switch`:
-
-A standalone home-manager invocation should look like this:
+These steps assume NixOS is already installed on the machine. Clone this repo into `~/nixos-config`, then run the first-install script with the machine's host name. In the commands below, replace `<hostname>` with the name of the machine's folder in [`hosts/`](hosts/):
 
 ```bash
-home-manager switch -b hm-standalone-backup --flake .#$USER@$HOST
+git clone https://github.com/OlaoluwaM/nixos-config.git ~/nixos-config
+cd ~/nixos-config
+./scripts/fresh-install-first-rebuild-switch.sh <hostname>
 ```
 
-This repo intentionally uses a stable base with selected unstable packages:
+The script does two things:
 
-- `nixpkgs` points at `nixos-26.05`.
-- `home-manager` points at `release-26.05` and follows stable `nixpkgs`.
-- `nixpkgs-unstable` is imported separately and passed in as `unstable` for specific packages that benefit from newer versions.
+1. **Checks the hardware configuration.** `hosts/<hostname>/hardware-configuration.nix` tells NixOS which disks and filesystems to mount and which kernel modules to load. The NixOS installer writes its own version of this file for the current install, so the copy in this repo may be out of date on a new machine. The script generates a fresh one and compares it with the repo's copy. If only formatting or comments differ, it changes nothing. Otherwise, it shows a diff and asks before replacing the file. If you answer no, the script stops and does not rebuild.
+2. **Rebuilds the system.** It runs `nixos-rebuild switch`, which builds the system from this repo and activates it. Home Manager runs as part of the NixOS build, so this one command also applies the user configuration and installs the `home-manager` command.
 
-That keeps the NixOS and Home Manager module systems aligned while still allowing newer user packages where needed. This is the safer default for a daily-driver machine and is friendlier while learning Nix than running the whole config on unstable.
+## Apply changes
 
-If we wanted to move Home Manager to `master`, we'd need to have Home Manager track nixpkgs-unstable. In `flake.nix`, this means changing `home-manager.url` to `github:nix-community/home-manager/master` and changing `home-manager.inputs.nixpkgs.follows` from `nixpkgs` to `nixpkgs-unstable`. For a fully unstable setup, we'd also make the standalone Home Manager `pkgs` come from `nixpkgs-unstable`.
-
-### Applying changes
+After editing any file, run the following command from `~/nixos-config` to apply both the system and user configuration:
 
 ```bash
-sudo nixos-rebuild switch --flake ~/nixos-config#$HOST
+sudo nixos-rebuild switch --flake '.#<hostname>'
 ```
 
-This single command applies both layers in the correct order. Changes to session environment variables may still require logging out and back in.
+`--flake '.#<hostname>'` means "the configuration named `<hostname>` in the flake in this folder". `switch` builds the new system and activates it right away. NixOS keeps each build as a numbered generation. If a change breaks something, pick an older generation from the boot menu.
 
-To apply only the user configuration, use the standalone Home Manager command above.
+Running programs keep their old environment variables, so changes to session variables reach only new logins. Log out and back in to pick them up.
 
-## TODOs
+### Hyprland and Mesa updates
 
-- [ ] Make hosts/boreas a bit more modular. Move out stuff like the nvidia configuration into a separate module to allow for better composition moving forward
-- [x] Add shell aliases for the `nixos-rebuild` and `home-manager switch` flake commands
-- [x] Break apart Gnome home-manager module into sub-modules
-- [x] Break apart hyprland home-manager module into sub-modules
-- [ ] Break apart user home-manager module into sub-modules
-- [x] Delete old Hyprland QML and legacy desktop shell plumbing code
-- [ ] Ensure all documentation and comments are accurate and up to date, and that they make sense
+Hyprland is the desktop compositor (the program that draws windows and handles input). Mesa provides the graphics drivers. When either one changes, use `boot` in place of `switch`, then reboot:
 
-## Notes
+```bash
+sudo nixos-rebuild boot --flake '.#<hostname>'
+```
 
-### Using ROG Control Center on Boreas
+The running Hyprland keeps its old binary until it restarts, but it reloads its config file as soon as the file changes. A `switch` would hand the new config to the old binary. `boot` builds the new system and makes it the default for the next boot without activating it now. The reboot then starts the new desktop and its config together.
 
-ROG Control Center is the window for the `asusd` service. It starts in the background when you sign in to GNOME or Hyprland.
+### Applying only the user configuration
 
-Open it in one of these ways:
+To apply only one user's Home Manager configuration, without `sudo`, replace `<user>` with that user's login name:
 
-- press the ROG key;
-- search for **ROG Control Center** in the app launcher;
-- run `rog-control-center` in a terminal.
+```bash
+home-manager switch -b hm-standalone-backup --flake '.#<user>@<hostname>'
+```
 
-Closing the window leaves the app running in the tray. **Quit App** closes the
-window and tray app, but `asusd` keeps running. Run `rog-control-center` again
-to reopen it.
+This uses the standalone `homeConfigurations` entry named `<user>@<hostname>` in `flake.nix`. That entry must exist for the pair you name. Home Manager refuses to overwrite a file it doesn't manage yet. `-b hm-standalone-backup` tells it to rename that file with this suffix and continue.
 
-#### What to change
+## Package sources
 
-| Page | What to use it for | Boreas rule |
-| --- | --- | --- |
-| System Control | Check temperatures, fan speeds, and the current power profile. | A manual profile change is temporary. The battery policy checks again every three minutes and when AC power changes. |
-| Keyboard Aura | Preview or change keyboard lighting. | Permanent settings live in [`hosts/boreas/asusd/aura_19b6.ron`](hosts/boreas/asusd/aura_19b6.ron). |
-| Fan Curves | Set a custom curve for one fan in one power profile. | Leave **Enabled** off. The firmware controls all three fans. The graph still shows the stored firmware curve while the box is off. |
-| GPU Configuration | Change firmware GPU options. | Change these only when you mean to. Some changes need a reboot and can stay set outside Nix. |
-| Battery Info | Check battery health, charge state, and power use. | The charge limit is set to 80% in [`hosts/boreas/asusd/asusd.ron`](hosts/boreas/asusd/asusd.ron). |
-| App Settings | Control the window, tray, and notifications. | Leave **Start app on system startup** off. NixOS already starts it. |
+This config gets most of its software from [Nixpkgs](https://github.com/NixOS/nixpkgs). Nixpkgs is one Git repository with several branches. This repo uses two of them:
 
-#### Fan curves
+- **Stable**: The current NixOS stable release. May lag a bit. It gets security and bug fixes, and avoids breaking changes. Most packages come from here.
+- **Unstable** (`nixos-unstable`): a rolling branch with the newest package versions. It can change or break at any time.
 
-The **Enabled** box does not turn the physical fan on or off. It tells `asusd`
-to replace the firmware's automatic curve with the curve shown in the graph.
-Each fan and each power profile has its own box.
+Each Home Manager release branch targets one Nixpkgs release. In [flake.nix](flake.nix), `home-manager.inputs.nixpkgs.follows = "nixpkgs"` makes Home Manager use this repo's stable Nixpkgs in place of its own copy. NixOS and Home Manager then build from the same package set.
 
-All boxes are off by design. This keeps the ASUS firmware in charge of the
-CPU, GPU, and middle fans. If we choose custom curves later, change
-[`hosts/boreas/asusd/fan_curves.ron`](hosts/boreas/asusd/fan_curves.ron) so the
-setting survives a rebuild and reboot. Use **Factory Default (all fans)** to
-load the laptop's factory curves for the selected power profile.
+Unstable is a separate flake input, `nixpkgs-unstable`. `flake.nix` imports it once and passes it to every module as an argument named `unstable`. A module that wants a newer version of one package asks for it by name, for example `unstable.neovim-unwrapped`. Everything else stays on stable.
 
-The upstream [asusctl 6.3.11 manual](https://github.com/OpenGamingCollective/asusctl/blob/6.3.11/MANUAL.md#fan-curves)
-has the full fan-curve format. The
-[6.3.11 fan-control code](https://github.com/OpenGamingCollective/asusctl/blob/6.3.11/asusd/src/ctrl_fancurves.rs)
-shows that enabling a curve applies it immediately when its power profile is
-active.
+This keeps the base system predictable while still allowing newer versions where wanted. `flake.lock` records the exact commit of every input, so rebuilds use the same versions until someone runs `nix flake update`.
+
+### Moving Home Manager to unstable
+
+To run Home Manager from its development branch, change two lines in `flake.nix`:
+
+1. Set `home-manager.url` to `github:nix-community/home-manager/master`.
+2. Change `home-manager.inputs.nixpkgs.follows` from `"nixpkgs"` to `"nixpkgs-unstable"`.
+
+Make both changes together, because Home Manager's `master` branch expects unstable Nixpkgs. For a fully unstable setup, also make the standalone `homeConfigurations` entry in `flake.nix` take its `pkgs` from `nixpkgs-unstable`.
 
 ## Troubleshooting
 
-### Not booting up?
+### Issues with booting
 
-You probably need to update the `hosts/<hostname>/hardware-configuration.nix` file with what's in `/etc/nixos/hardware-configuration.nix`. Run
+If the system fails to boot after a fresh install, check the hardware configuration and the bootloader separately.
 
-```shell
+**Hardware configuration.** If `hardware-configuration.nix` describes a different install (for example, the disk IDs changed after a reinstall), NixOS can't find its filesystems. Pick an earlier generation from the boot menu, such as the one the NixOS installer created. Then compare the repo's copy with the hardware and rebuild:
+
+```bash
+cd ~/nixos-config
 ./scripts/regenerate-hardware-configuration.sh <hostname>
+sudo nixos-rebuild switch --flake '.#<hostname>'
 ```
 
-The bootloader is configured separately, in `hosts/<hostname>/default.nix`, and
-the current `boreas` values are VM-only (`boot.loader.grub.device = "/dev/vda"`).
-On real hardware this must be replaced before the first `nixos-rebuild`:
+The script works the same way as step 1 of [First install](#first-install). It shows any differences and asks before saving them.
 
-- UEFI machines (e.g. the Zephyrus): use `boot.loader.systemd-boot.enable = true`
-  with `boot.loader.efi.canTouchEfiVariables = true`, and drop the GRUB block.
-- BIOS machines: keep GRUB but point `boot.loader.grub.device` at the actual disk
-  (e.g. `/dev/nvme0n1` / `/dev/sda`), not `/dev/vda`.
-- To enable memtest add `boot.loader.systemd-boot.memtest86.enable = true;`
+**Bootloader.** Each machine sets its bootloader in `hosts/<hostname>/default.nix`. The boot menu lists every NixOS generation. systemd-boot needs UEFI firmware, so a machine that boots in legacy BIOS mode needs GRUB in its place.
