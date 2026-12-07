@@ -52,7 +52,7 @@ in
       galene-lock = { };
     };
 
-    # # Give the session up to 10 seconds to lock before suspend. If the shell hasn't confirmed the lock after 3 seconds, the script starts hyprlock. That wait plus the time hyprlock needs can exceed the default 5 seconds.
+    # Give the session up to 10 seconds to lock before suspend. If the shell hasn't confirmed the lock after 3 seconds, the script starts hyprlock. That wait plus the time hyprlock needs can exceed the default 5 seconds.
     services.logind.settings.Login.InhibitDelayMaxSec = 10;
 
     # Nautilus uses GVfs for trash, removable devices, and common virtual filesystems. GNOME enables this for us. For Hyprland we need to enable it explicitly.

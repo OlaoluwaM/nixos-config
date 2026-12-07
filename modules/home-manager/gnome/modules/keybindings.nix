@@ -6,10 +6,13 @@ let
   gvariant = lib.hm.gvariant;
   emptyStringArray = gvariant.mkEmptyArray gvariant.type.string;
   customKeybindingSchema = "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings";
+
   # Used in the media-keys custom-keybindings list, which expects slash-wrapped dconf paths.
   mkCustomKeybindingPath = index: "/${customKeybindingSchema}/custom${toString index}/";
+
   # Used as a dconf.settings attr key, where Home Manager expects the same path without edge slashes.
   mkCustomKeybindingKey = index: "${customKeybindingSchema}/custom${toString index}";
+  
   customKeybindings =
     map mkCustomKeybindingPath (lib.range 0 6)
     ++ lib.optionals enableAsusRogKeybindings [

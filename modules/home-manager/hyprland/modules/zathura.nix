@@ -9,7 +9,8 @@ let
   cfg = config.local.hyprland;
   theme = config.local.theme.colors;
 
-  # Upstream's cached thumbnails drop alpha and flash black during recoloring.
+  # Keep page previews transparent so the background doesn't flash black
+  # while Zathura redraws a page.
   zathuraCore = pkgs.zathuraPkgs.zathura_core.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./zathura-thumbnail-transparency.patch ];
     doCheck = true;
@@ -21,9 +22,11 @@ let
 
   # Fallback colors before the first Matugen palette is generated.
   viewerBackground = "rgba(0, 0, 0, 0.80)";
+
   # Use neutral near-white for document text to improve reading contrast.
   pageForeground = "#f5f5f5";
-  # Give transient controls their own background.
+
+  # Use a dark background for the input bar, its suggestions, and pages while they load.
   controlBackground = "rgba(0, 0, 0, 0.78)";
   transparentBackground = "rgba(0, 0, 0, 0)";
 in
@@ -43,17 +46,18 @@ in
         "selection-clipboard" = "clipboard";
         guioptions = "s"; # Show the statusbar by default. The inputbar can always be shown when needed.
 
-        # Recolor maps the document's light pixels to a clear surface and its
-        # dark pixels to opaque text. App-provided alpha lets Hyprland blur the
-        # wallpaper without reducing glyph opacity.
+        # Zathura makes white page backgrounds transparent and turns black text
+        # near-white. Hyprland can then blur the wallpaper behind the page
+        # while the text stays fully opaque.
         recolor = true;
         "recolor-lightcolor" = transparentBackground;
         "recolor-darkcolor" = pageForeground;
         "recolor-keephue" = true;
-        # Preserve embedded photographs while recoloring the page and text.
+        # Keep the original colors of embedded images when recoloring the page.
         "recolor-reverse-video" = true;
 
-        # Tint the whole viewer once so the PDF and its margins share a surface.
+        # The page is transparent, so the same background color shows through
+        # the page and around its edges
         "default-bg" = viewerBackground;
         "default-fg" = theme.text;
         "inputbar-bg" = controlBackground;
@@ -74,13 +78,13 @@ in
       };
     };
 
-    # Adapted from InioX/matugen-themes/templates/zathura-colors. Keep the
-    # generated palette separate from Home Manager's settings and mappings.
-    # Apply tint only to the viewer to avoid a rectangle at the page edge.
-    # 0.85 keeps some frost while reducing wallpaper interference.
-    # For more legibility, raise default-bg's alpha to 0.90; 1.0 is opaque.
-    # Keep recolor-lightcolor's alpha at 0.0 to avoid restoring the page edge.
-    # viewerBackground above only controls the fallback palette.
+    # Adapted from InioX/matugen-themes/templates/zathura-colors.
+    # Matugen uses this template to generate Zathura's colors from the wallpaper.
+    # Zathura uses the colors above until a generated palette is available.
+    #
+    # If the wallpaper makes text hard to read, increase default-bg's opacity
+    # toward 1.0. Keep recolor-lightcolor at 0.0 so the same background shows
+    # through the page and around its edges.
     xdg.configFile."matugen/templates/zathura-colors".text = ''
       set default-bg "{{colors.on_primary.default.rgba | set_alpha: 0.70}}"
       set default-fg "{{colors.primary.default.hex}}"
@@ -106,8 +110,8 @@ in
       set highlight-active-color "{{colors.primary_fixed_dim.default.rgba | set_alpha: 0.5}}"
     '';
 
-    # extraConfig is emitted before options, so append the include here to
-    # let the generated colors override the fallback palette above.
+    # Load Matugen's colors after the fallback colors. When a color is set
+    # twice, Zathura uses the last value it reads.
     xdg.configFile."zathura/zathurarc".text = lib.mkAfter ''
       include matugen-colors
     '';

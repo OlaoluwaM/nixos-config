@@ -6,30 +6,16 @@
   ...
 }:
 
-# Beginner orientation:
+# This file defines Hyprland’s keyboard and mouse shortcuts. To add a shortcut,
+# put its keys, action, description, and group in bindDefs. Check the GNOME
+# profile first so the same action uses the same shortcut where practical.
 #
-# This module owns every Hyprland key chord: application launches,
-# screenshot/screenrecord binds, window management, workspace switching,
-# mouse drag/resize, and the hardware media/brightness keys. Window rules,
-# compositor config (input/general/decoration/animations/monitor), and
-# services stay in default.nix.
+# Home Manager uses bindDefs to configure Hyprland and build the searchable
+# shortcut list you can open with Super+/. Set viewer = false to hide a
+# shortcut from the list while keeping it active.
 #
-# Every chord is declared once in `bindDefs` below with a human description
-# and a group, and two artifacts derive from that single list:
-#   1. the Hyprland lua binds (the description rides along as a bind option,
-#      so `hyprctl binds` is self-documenting), and
-#   2. ~/.local/share/desktop-shell/keybinds.json, the data behind the shell's
-#      searchable keybindings viewer (desktop-shell.nix points its keybindsFile
-#      key here; Super+/ opens the viewer).
-# Entries with `viewer = false` bind without cluttering the viewer (the 20
-# generated workspace chords collapse into two synthetic rows instead), and
-# `viewerExtras` documents generated chords and gestures that do not have a
-# one-to-one entry in `bindDefs`, so the viewer still lists them.
-#
-# AGENTS.md's rule to keep equivalent GNOME and Hyprland keybindings on the
-# same chord applies here: before changing a binding, check the GNOME
-# profile and preserve parity unless a desktop-specific constraint requires
-# an intentional difference.
+# viewerExtras adds entries to the list. For example, it summarizes the 20
+# workspace shortcuts in two rows and lists the swipe gesture from compositor.nix.
 let
   cfg = config.local.hyprland;
   commands = cfg.commands;
@@ -44,23 +30,19 @@ let
   wpctlCommand = lib.getExe' pkgs.wireplumber "wpctl";
   qsCommand = lib.getExe' commands.quickshellPackage "qs";
   colloidAppIcons = "${pkgs.colloid-icon-theme}/share/icons/Colloid-Dark/apps/scalable";
-  # `qs ipc` locates the running instance by config path, and this shell runs
-  # from a Nix store path (desktop-shell.nix's ExecStart -p flag), not the default
-  # config dir -- a bare `qs ipc call` finds nothing. Every IPC call must
-  # carry the same -p the service uses.
+
+  # Shortcuts use this command to talk to the running desktop shell. The -p
+  # flag points to the same shell.qml that desktop-shell.nix uses to start it.
   #
-  # The trailing `--` is load-bearing: quickshell 0.3.0's CLI only accepts
-  # positionals past <target> <function> after a separator, so any call that
-  # passes a function argument (`menu show notifications`) is rejected by the
-  # qs binary itself without it -- the shell never sees the call. Harmless on
-  # argument-less calls, so it lives here rather than per call site.
+  # The -- marks the end of command options. In `menu show notifications`,
+  # `menu` is the target, `show` is the function, and `notifications` is its argument.
   desktopShellIpc = "${qsCommand} -p ${commands.desktopShellPackage}/share/desktop-shell/shell.qml ipc call --";
 
   execDispatcher = command: "hl.dsp.exec_cmd(${luaString command})";
 
-  # One definition per chord. `flags` holds Hyprland bind options (release,
-  # locked, mouse, ...); the description is merged in when the lua bind is
-  # rendered, so flags never need to carry it themselves.
+  # Each entry defines one shortcut. Use flags for options such as running
+  # the action when you release the key. Put the description in desc.
+  # toLuaBind adds it to the shortcut’s options when generating the Hyprland config.
   mkDef =
     {
       keys,
@@ -89,11 +71,12 @@ let
     ];
   };
 
-  # Match Hyprland's standard workspace bindings:
-  # Super+1..9 selects workspaces 1..9, Super+0 selects workspace 10.
-  # Adding Shift moves the focused window to that workspace. viewer = false:
-  # twenty near-identical rows would drown the viewer, so `viewerExtras`
-  # carries two collapsed rows for them instead.
+  # Press Super+1 through Super+9 to switch to workspaces 1 through 9.
+  # Super+0 selects workspace 10. Hold Shift with any of these shortcuts
+  # to move the focused window to that workspace.
+  #
+  # viewer = false hides the 20 individual shortcuts from the shortcut list.
+  # viewerExtras shows them in two rows: one for switching and one for moving windows.
   workspaceDefs = lib.concatMap (
     workspace:
     let

@@ -15,7 +15,9 @@ in
   config = lib.mkIf config.local.hyprland.enable (
     lib.mkMerge [
       (lib.mkIf cfg.enable {
-        # This pulls in a hyprland from stable for the greeter to use (the greeter calls hyprctl to exit it's hyprland on login). It doesn't interface with our hyprland version (defined in lib/hyprland-source.nix) except to start it on successful login.
+        # sysc-greet runs the login screen in its own Hyprland session.
+        # After login, it uses hyprctl from the stable Hyprland package to close
+        # the login screen. greetd then starts the selected desktop (Hyprland by default).
         services.sysc-greet = {
           enable = true;
           compositor = "hyprland"; # or "cagebreak", "sway", "mango", "hyprland" (0.55+)
@@ -29,13 +31,8 @@ in
       })
 
       (lib.mkIf (!cfg.enable) {
-        # Login screen replacement for GDM in the Hyprland profile.
-        #
-        # `start-hyprland` is upstream's launch wrapper (shipped in the hyprland
-        # package). It prepares the session environment (XDG vars, D-Bus/systemd
-        # activation-environment imports) that xdg-desktop-portal and screen
-        # sharing depend on; launching the bare `Hyprland` binary skips that and
-        # makes recent Hyprland versions warn at startup.
+        # When sysc-greet is disabled fallback to tuigreet.
+        # We start-hyprland so Hyprland can restart in safe mode if it crashes.
         services.greetd = {
           enable = true;
           settings.default_session = {

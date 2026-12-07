@@ -2,19 +2,20 @@
   description = "My nix config";
 
   inputs = {
-    # Nixpkgs
+    # Use the stable Nixpkgs collection by default and unstable for selected packages.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Home manager
+    # Home Manager configures each user's applications and settings. Use the
+    # release that matches NixOS and give it the same stable package collection.
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Flatpak
+    # Manage Flatpak applications from the user's Home Manager configuration.
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
-    # Interactive flake input selection.
-    # Personal fork, with current Snowfall Lib compatibility fixes.
+    # This tool lets us pick which dependencies to update from a list.
+    # Our fork uses a version of Snowfall Lib compatible with Nixpkgs 26.05.
     snowfall-flake = {
       url = "github:OlaoluwaM/snowfall-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -25,7 +26,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Other stuff
     claude-code.url = "github:sadjow/claude-code-nix";
     codex-cli.url = "github:sadjow/codex-cli-nix";
     omp.url = "github:can1357/oh-my-pi/v18.15.0";
@@ -35,28 +35,24 @@
     pi-automode.flake = false;
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     catppuccin.url = "github:catppuccin/nix/release-26.05";
-    # Vicinae from its own flake: nixpkgs lags upstream badly (0.23.x vs
-    # 0.26.x), and upstream ships a cachix cache for exactly this input (see
-    # nix.settings on boreas). Deliberately NOT following our nixpkgs — the
-    # vicinae docs warn that a follows here defeats their cache. Update with
-    # `nix flake update vicinae`.
+
+    # Get Vicinae directly from its developers. Keep their version of Nixpkgs
+    # so we can download their prebuilt package.
     vicinae.url = "github:vicinaehq/vicinae";
     vicinae-extensions = {
       url = "github:vicinaehq/extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # The desktop shell and Hyprland v0.57+ require code based on quickshell 0.3.2
+    # Galene uses Quickshell to display the desktop interface in Hyprland.
+    # Match Galene's Quickshell revision so it can read workspace IDs and
+    # detect when the screen unlocks.
     quickshell = {
       url = "git+https://git.outfoxxed.me/quickshell/quickshell?rev=18c95fae4aec2f9da465c5f42d7ae13fe65f2aba";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Galene (based on s3rven/silere-shell), the Quickshell/QML bar for the
-    # Hyprland profile. NixOS-compat commits land on main. Upstream
-    # ships no flake and its packaging/ directory is AUR-only, so this is
-    # pulled in as a plain source tree and packaged by
-    # modules/home-manager/hyprland/modules/desktop-shell.nix instead.
+    # Download Galene's source. The Hyprland configuration packages it locally.
     galene.url = "github:OlaoluwaM/galene/main";
     galene.flake = false;
   };
@@ -78,17 +74,15 @@
 
     let
       hosts = {
-        # Having user data associated with a host does not lend well to multi-user setups. However, because boreas is a personal computer, coupling it with the single user I'll be using on it is fine. For a multi-user, host, though, we'd want to avoid this coupling. We could also consider this coupled user to be the "primary" user for boreas or something like that
-
-        # The user details defined here will be used (1) to parameterize the boreas nixos config and (2) to select the appropriate home-manager user profile for boreas
-
-        # With this approach as well, we don't need to add extra profile entries under homeManagerConfiguration to switch boreas to a different profile. Changing the user data associated with the boreas attribute set will do that automatically, so long as there is a `home/<username>/default.nix` file for the profile.
+        # boreas is a personal laptop. NixOS uses the username below to create
+        # the account, and Home Manager reads its settings from home/<username>/default.nix.
         boreas = rec {
           system = "x86_64-linux";
           username = "olaolu";
           userFullName = "Olaoluwa Mustapha";
           nixosConfigPath = "/home/${username}/nixos-config";
-          desktopProfile = "hyprland"; # Can be "hyprland" or "gnome"
+          # Choose "gnome" or "hyprland" for the desktop. "none" skips the graphical desktop.
+          desktopProfile = "hyprland";
           dotfilesRelativePath = "dotfiles/boreas/nixos";
           devDirname = "dev";
         };
@@ -96,27 +90,23 @@
 
       boreas = hosts.boreas;
 
-      # Single unstable pkgs instance shared by the NixOS and Home Manager
-      # entrypoints. electron-39 is marked insecure upstream but is pulled in
-      # transitively by unstable.bitwarden-desktop; permit it here so the config
-      # evaluates without --impure / NIXPKGS_ALLOW_INSECURE.
+      # NixOS and Home Manager use the same unstable packages.
       unstable = import nixpkgs-unstable {
-        system = boreas.system; # replace x86_64-linux with your architecture if necessary
+        system = boreas.system;
         config = {
           allowUnfree = true;
-          permittedInsecurePackages = [ "electron-39.8.10" ];
         };
       };
 
-      # All of these will be passed to every imported HM module
+      # Make the laptop settings and package sources available to the files
+      # that configure the user's home.
       homeSpecialArgs = {
         inherit inputs unstable;
         hostConfig = boreas;
       };
 
-      # > Our main home-manager configuration modules <
-      # Keeping these in one place lets both the NixOS-integrated and standalone
-      # Home Manager entrypoints use the exact same configuration.
+      # Use the same home configuration during a NixOS rebuild and when
+      # running Home Manager on its own.
       homeModules = [
         ./home/${boreas.username}
         nix-flatpak.homeManagerModules.nix-flatpak
@@ -124,8 +114,8 @@
           local.capabilities.graphics.cuda = true;
           local.capabilities.hardware.asusRog = true;
         }
-        # We're getting claude-code from this repo https://github.com/sadjow/claude-code-nix to always have the most up to date version
-        # The same guy also has a repo for codex https://github.com/sadjow/codex-cli-nix
+        # Use separate package repositories for Claude Code and Codex so we
+        # can update either tool independently.
         {
           nixpkgs.overlays = [
             claude-code.overlays.default
@@ -137,48 +127,43 @@
       ];
     in
     {
-      # NixOS configuration entrypoint
-      # Available through 'nixos-rebuild --flake .#your-hostname'
+      # Build the laptop's system configuration with `nixos-rebuild build --flake .#boreas`.
       nixosConfigurations = {
-        # For a new system, just add a new entry like boreas. Although you may want to replace the system arch if necessary
         boreas = nixpkgs.lib.nixosSystem {
           specialArgs = {
             inherit inputs unstable;
             hostConfig = boreas;
           };
 
-          # > Our main nixos configuration file <
-          # For another system config, you'd want to replace this too, to match the new system name
           modules = [
             nixos-hardware.nixosModules.asus-zephyrus-gu603h
             ./hosts/boreas
             sysc-greet.nixosModules.default
 
-            # Integrate Home Manager into the NixOS configuration so a normal
-            # nixos-rebuild also activates the user's Home Manager configuration.
+            # Include the user's home configuration in the system build so
+            # `nixos-rebuild switch` applies both together.
             home-manager.nixosModules.home-manager
 
             {
-              # The NixOS Home Manager submodule intentionally does not install
-              # the standalone CLI through programs.home-manager.enable. Add the
-              # CLI from the same pinned flake input to this user's NixOS profile.
+              # Running Home Manager as part of NixOS doesn't install the
+              # home-manager command. Install it here so the user can also
+              # build or apply the home configuration on its own.
               users.users.${boreas.username}.packages = [
                 home-manager.packages.${boreas.system}.default
               ];
 
               home-manager = {
-                # Install Home Manager packages into the user's profile.
+                # Include user packages in each NixOS system version so rebuilding
+                # or rolling back the laptop also selects the matching set of user packages.
                 useUserPackages = true;
 
-                # We intentionally don't use useGlobalPkgs because the Home
-                # Manager config has its own nixpkgs configuration and overlays.
                 extraSpecialArgs = homeSpecialArgs;
 
-                # Equivalent to '-b backup' when doing a standalone home-manager switch
-                # but in this case the suffix will be 'nixos-hm-backup' instead of just 'backup'
+                # If a file is in the way, Home Manager can back it up by
+                # adding .nixos-hm-backup to its name before installing the managed file.
                 backupFileExtension = "nixos-hm-backup";
-                # If a backup already exists `nixos-rebuild switch` will still fail. This option controls
-                # whether nixos is allowed to overwrite the backups. Leave it as false for now
+
+                # Stop if creating that backup would overwrite an earlier one.
                 overwriteBackup = false;
 
                 users.${boreas.username} = {
@@ -190,19 +175,14 @@
         };
       };
 
-      # Standalone home-manager configuration entrypoint
-      # Available through 'home-manager --flake .#your-username@your-hostname'
+      # Build just the user's home configuration with
+      # `home-manager build --flake '.#olaolu@boreas'`.
       homeConfigurations = {
-        # For a new profile/user, just add a new entry like "olaolu@boreas" but with the name set to olaolu@<new-hostname>. You may want to replace the system arch if necessary username@hostname
         "${boreas.username}@boreas" = home-manager.lib.homeManagerConfiguration {
-          # Home-manager requires 'pkgs' instance
-          pkgs = nixpkgs.legacyPackages.${boreas.system}; # replace x86_64-linux with your architecture if necessary
+          pkgs = nixpkgs.legacyPackages.${boreas.system};
 
-          # All of these will be passed to every imported HM module
           extraSpecialArgs = homeSpecialArgs;
 
-          # > Our main home-manager configuration file <
-          # For a new user profile, you'd need a new entry and replace `./home/olaolu` with whatever the new profile user name is
           modules = homeModules;
         };
       };

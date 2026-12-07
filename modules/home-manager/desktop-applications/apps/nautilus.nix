@@ -8,6 +8,7 @@ let
   music = xdgDirs.music;
   pictures = xdgDirs.pictures;
   videos = xdgDirs.videos;
+
   # Keep GNOME's capitalized directory names so screenshots and screencasts use
   # the same locations in both desktop profiles.
   screenshots = "${pictures}/Screenshots";
@@ -36,10 +37,9 @@ in
     };
 
     dconf.settings = {
-      # Nautilus has no folders-first key of its own; it reads
-      # sort-directories-first from this shared GTK file-chooser settings path
-      # (gtk4 for Nautilus and GTK4 dialogs, the legacy path below for GTK3
-      # apps), so flipping it here changes both the browser and file dialogs.
+      # Show folders before files in Nautilus and in GTK open/save dialogs.
+      # Nautilus shares this setting with GTK 4 dialogs. The second entry
+      # enables the same behavior for GTK 3 dialogs.
       "org/gtk/gtk4/settings/file-chooser" = {
         show-hidden = true;
         sort-directories-first = true;

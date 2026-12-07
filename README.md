@@ -97,13 +97,3 @@ sudo nixos-rebuild switch --flake '.#<hostname>'
 The script works the same way as step 1 of [First install](#first-install). It shows any differences and asks before saving them.
 
 **Bootloader.** Each machine sets its bootloader in `hosts/<hostname>/default.nix`. The boot menu lists every NixOS generation. systemd-boot needs UEFI firmware, so a machine that boots in legacy BIOS mode needs GRUB in its place.
-
-## TODOs
-
-- [ ] Move host-specific pieces such as the NVIDIA configuration into separate modules.
-- [ ] Split the user's Home Manager configuration into smaller modules.
-- [ ] Review documentation and comments for accuracy and clarity.
-- [x] Add flake command aliases for NixOS and Home Manager.
-- [x] Split the GNOME Home Manager configuration into smaller modules.
-- [x] Split the Hyprland Home Manager configuration into smaller modules.
-- [x] Remove the old Hyprland QML and legacy desktop shell code.

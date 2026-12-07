@@ -1,4 +1,4 @@
-# This is your home-manager configuration file
+# home-manager configuration file for user profile configuration
 # Use this to configure your home environment (it replaces ~/.config/nixpkgs/home.nix)
 # Based off: https://github.com/Misterio77/nix-starter-configs/blob/main/minimal/home-manager/home.nix
 {
@@ -10,98 +10,11 @@
   ...
 }:
 let
-  # Using a literal value here because it aligns with the path. Making it variable doesn't make sense
+  # Using a literal value here because this config file belongs to the user "olaolu"
   username = "olaolu";
   home = "/home/${username}";
   visual = "nvim";
   dev = "${config.xdg.userDirs.desktop}/${config.local.fsLayout.devDirname}";
-
-  # Keep this override launcher-scoped. Exporting GTK_THEME as a session
-  # variable would force the theme on every GTK application.
-  gtkThemeEnv = "${pkgs.lib.getExe' pkgs.coreutils "env"} GTK_THEME=Adwaita:dark";
-
-  # Preserve each package's upstream desktop metadata and patch only selected
-  # lines. Home Manager merges home.packages into one profile, so hiPrio makes
-  # this small derivation win the filename collision with the original entry.
-  # The original application package must still be listed in home.packages.
-  overrideDesktopEntry =
-    {
-      package,
-      desktopFile,
-      replacements,
-    }:
-    pkgs.lib.hiPrio (
-      # `--replace-fail` stops the build when upstream changes an expected
-      # source line, instead of silently dropping the override.
-      pkgs.runCommand "${desktopFile}-override" { } ''
-        install -Dm644 \
-          "${package}/share/applications/${desktopFile}" \
-          "$out/share/applications/${desktopFile}"
-        ${pkgs.lib.concatMapStringsSep "\n" (replacement: ''
-          substituteInPlace "$out/share/applications/${desktopFile}" \
-            --replace-fail ${pkgs.lib.escapeShellArg replacement.from} \
-            ${pkgs.lib.escapeShellArg replacement.to}
-        '') replacements}
-      ''
-    );
-
-  enteAuthDesktopEntry = overrideDesktopEntry {
-    package = pkgs.ente-auth;
-    desktopFile = "io.ente.auth.desktop";
-    replacements = [
-      {
-        from = "Exec=enteauth";
-        to = "Exec=${gtkThemeEnv} enteauth";
-      }
-    ];
-  };
-
-  # code.desktop contains the main launcher and the New Empty Window action.
-  # The separate code-url-handler.desktop entry does not need this GTK override.
-  vscodeDesktopEntry = overrideDesktopEntry {
-    package = unstable.vscode;
-    desktopFile = "code.desktop";
-    replacements = [
-      {
-        from = "Exec=code %F";
-        to = "Exec=${gtkThemeEnv} code %F";
-      }
-      # Desktop actions have independent Exec lines.
-      {
-        from = "Exec=code --new-window %F";
-        to = "Exec=${gtkThemeEnv} code --new-window %F";
-      }
-    ];
-  };
-
-  protonMailDesktopEntry = overrideDesktopEntry {
-    package = unstable.protonmail-desktop;
-    desktopFile = "proton-mail.desktop";
-    replacements = [
-      {
-        from = "Exec=proton-mail %U";
-        to = "Exec=${gtkThemeEnv} proton-mail %U";
-      }
-      # Proton Mail registers this protocol at startup. Declaring it here keeps
-      # xdg-settings from replacing the profile-linked entry with a local copy that is unmanaged by home-manager.
-      {
-        from = "MimeType=x-scheme-handler/mailto;";
-        to = "MimeType=x-scheme-handler/proton-inbox;x-scheme-handler/mailto;";
-      }
-    ];
-  };
-
-  slackDesktopEntry = overrideDesktopEntry {
-    package = pkgs.slack;
-    desktopFile = "slack.desktop";
-    replacements = [
-      {
-        from = "Exec=${pkgs.lib.getExe' pkgs.slack "slack"} -s %U";
-        to = "Exec=${gtkThemeEnv} ${pkgs.lib.getExe' pkgs.slack "slack"} -s %U";
-      }
-    ];
-  };
-
 in
 {
   # You can import other home-manager modules here
@@ -144,7 +57,6 @@ in
   nixpkgs = {
     # Configure your nixpkgs instance
     config = {
-      # Disable if you don't want unfree packages
       allowUnfree = true;
     };
   };
@@ -162,8 +74,6 @@ in
     };
   };
 
-  # Add stuff for your user as you see fit:
-  # Doing this mean home-manager will be the one to manage your configuration for the program in question
   home.packages = with pkgs; [
     # Packages from stable channel
     acpi
@@ -181,7 +91,6 @@ in
     duf
 
     ente-auth
-    enteAuthDesktopEntry
     expect
 
     fish
@@ -232,12 +141,11 @@ in
 
     service-wrapper
     slack
-    slackDesktopEntry
     sox_ng
     spotify
 
     texliveFull
-    ticktick # GNOME keybind <Control><Alt>t launches this
+    ticktick
     typescript
     typst
 
@@ -254,7 +162,7 @@ in
     # Packages from unstable channel
     unstable.cabal-install
     unstable.cabal2nix
-    unstable.cheat # Creating an overlay would involve more effort than I am willing to expend
+    unstable.cheat
 
     unstable.discord
     unstable.devbox
@@ -305,8 +213,8 @@ in
     unstable.perl
     unstable.procs
     unstable.protonmail-desktop
-    protonMailDesktopEntry
     unstable.proton-vpn-cli
+
     # withPackages wraps python3 so these libraries are importable by the interpreter.
     # Again we are installing pynvim and dnspython this way because they are libraries not standalone executables.
     # Yes there are individual entries for them in nixpkgs but they wouldn't be useful when specified in that way
@@ -339,8 +247,6 @@ in
     unstable.tre-command
 
     unstable.uv
-
-    vscodeDesktopEntry
 
     unstable.w3m
     unstable.webp-pixbuf-loader
@@ -421,7 +327,7 @@ in
 
   local.fsLayout.devDirname = hostConfig.devDirname;
 
-  # Enable and configure zsh with OMZ and our custom module
+  # Enable and configure zsh with OMZ
   local.zsh = {
     enable = true;
     zshrcConfigPath = "${home}/.zshrc.nix.zsh";

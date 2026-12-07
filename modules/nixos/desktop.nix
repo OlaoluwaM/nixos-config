@@ -41,7 +41,8 @@ in
       programs.seahorse.enable = true;
     })
 
-    # Do not move these up because when profile is set to "none", the values of these options becomes a bit unclear
+    # Keep these settings outside the conditional so the "none" profile
+    # explicitly disables both desktops.
     {
       local.gnome.enable = cfg.profile == "gnome";
       local.hyprland.enable = cfg.profile == "hyprland";
