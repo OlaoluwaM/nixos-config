@@ -28,11 +28,6 @@
 
     claude-code.url = "github:sadjow/claude-code-nix";
     codex-cli.url = "github:sadjow/codex-cli-nix";
-    omp.url = "github:can1357/oh-my-pi/v18.15.0";
-    omp-claude-bridge.url = "github:OlaoluwaM/omp-claude-bridge/custom-branch";
-    omp-claude-bridge.flake = false;
-    pi-automode.url = "github:OlaoluwaM/pi-automode/custom-branch";
-    pi-automode.flake = false;
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     catppuccin.url = "github:catppuccin/nix/release-26.11";
 
@@ -123,7 +118,6 @@
           ];
         }
         catppuccin.homeModules.catppuccin
-        inputs.omp.homeManagerModules.default
       ];
     in
     {
