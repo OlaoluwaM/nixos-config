@@ -651,11 +651,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1796658273,
-        "narHash": "sha256-ZTjUOvzzKcMWCN7MDj4/NCArYNffVusqf2Ehd81j0JA=",
+        "lastModified": 1796666782,
+        "narHash": "sha256-8d7F54ynfI99B1DIU2SOWI7TzCb5Ig0/MN6XOW15n5o=",
         "owner": "vicinaehq",
         "repo": "vicinae",
-        "rev": "6e69e7e2133207f0419adfe776574d65a528b817",
+        "rev": "47392e3db42d826b8514a097bb614208fb8d2585",
         "type": "github"
       },
       "original": {
