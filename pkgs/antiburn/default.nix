@@ -5,12 +5,12 @@
 }:
 
 let
-  version = "0.9.0";
+  version = "0.12.1";
   pname = "antiburn";
 
   src = fetchurl {
     url = "https://github.com/antiburn/antiburn/releases/download/antiburn-v${version}/antiburn_${version}_amd64.AppImage";
-    hash = "sha256:4b772ae214391c8499c6605b55fb055b044175221863bbb60bb3f7a411f192f7";
+    hash = "sha256-lkOlfxCOY6SCxwNYsGrPyOC0hAk9Y14kI+ICrLOc6HU=";
   };
 
   appimageContents = appimageTools.extract {

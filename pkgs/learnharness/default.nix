@@ -5,12 +5,12 @@
 }:
 
 let
-  version = "0.7.0";
+  version = "0.8.0";
   pname = "learnharness";
 
   src = fetchurl {
     url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-x86_64.AppImage";
-    hash = "sha256-dyteBNOAy+inKnXb/yaa62pH9NRFJxGx2oBZqHIGdhM=";
+    hash = "sha256-r3ibkQGXV3fXKaoE120msGuNsU86vNiuoVhVfGFPoLo=";
   };
 
   appimageContents = appimageTools.extract {
