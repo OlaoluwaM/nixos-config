@@ -10,7 +10,7 @@
 #
 # Both nixpkgs sets name the packages the same way, so switching between them
 # is a one-word change to the line below:
-#   unstable  nixos-unstable, which moves with each update, minor releases included (today)
+#   unstable  nixos-unstable, which moves with each update, minor releases included
 #   pkgs      stable nixpkgs
 # Upstream's tag-pinned flake uses the same names too: re-add the `hyprland`
 # input and return inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.
@@ -19,4 +19,4 @@
   unstable,
   pkgs,
 }:
-unstable
+pkgs

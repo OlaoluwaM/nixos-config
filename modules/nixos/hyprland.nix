@@ -34,8 +34,6 @@ in
       };
     };
 
-    # Keep the system Mesa driver on stable so both Hyprland and the bar can use it. Unstable's driver needs a newer glibc than apps built on stable have. This should be resolved with nixos 26.11
-
     # Force XWayland apps to use Wayland to avoid some pixalation issues
     # Helps Chromium/Electron apps prefer Wayland behavior under NixOS.
     environment.sessionVariables = {

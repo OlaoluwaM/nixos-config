@@ -53,24 +53,20 @@ Each file has one main job:
 
 `lib/hyprland-source.nix` (at the repo root) decides where Hyprland and its
 screen-share portal come from. The NixOS module and the Home Manager profile
-both read it. Today
-it is `unstable` (nixos-unstable). Changing its last line to `pkgs` (stable
-nixpkgs) moves the whole desktop to that source, because each source uses the
-same package names.
+both read it. Its last line picks `pkgs` (stable nixpkgs) or `unstable`
+(nixos-unstable); changing it moves the whole desktop to that source, because
+each source uses the same package names.
 
-Hyprland is not pinned to a version. It moves whenever `nixpkgs-unstable` is
-updated, including a `nix flake update` run for other packages, and that can
-bring a minor release as well as a patch. After such an update, check
-`hyprland.version` and test lock, idle, the bar, and screen-sharing.
+Hyprland is not pinned to a version. It moves whenever that source's flake
+input is updated, including a `nix flake update` run for other packages. After
+such an update, check `hyprland.version` and test lock, idle, the bar, and
+screen-sharing.
 
 Workspace sharing (screen-share a whole workspace) needs
-`xdg-desktop-portal-hyprland` 1.5.0 or later. nixos-unstable ships it, so no
-override is needed.
+`xdg-desktop-portal-hyprland` 1.5.0 or later. Check that the source ships it
+before switching.
 
-Hyprland builds against nixos-unstable, but the system keeps the stable mesa
-driver. The unstable driver needs a newer glibc than stable programs have, so
-apps like the bar could not use it (`modules/nixos/hyprland.nix`). Helper scripts
-get `hyprctl` from the same package through
+Helper scripts get `hyprctl` from the same package through
 `local.hyprland.commands.hyprlandPackage`.
 
 ## How Login Works
