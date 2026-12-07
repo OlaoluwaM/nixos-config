@@ -210,7 +210,7 @@ in
           }
           {
             match.class = "^(spotify|Spotify)$";
-            opacity = "0.90 override 0.85 override 1.0 override";
+            opacity = "0.82 override 0.72 override 1.0 override";
           }
         ];
 
