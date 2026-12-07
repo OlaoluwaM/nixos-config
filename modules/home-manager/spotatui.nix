@@ -7,15 +7,18 @@
 
 let
   cfg = config.local.spotatui;
-  spotatuiPackage =
-    (unstable.spotatui.override {
+
+  spotatuiPackage = unstable.spotatui;
+
+  spotatuiTui =
+    (spotatuiPackage.override {
       withAiDj = true;
     }).overrideAttrs
       (old: {
-        buildFeatures = (lib.remove "telemetry" old.buildFeatures) ++ [
-          "gui"
+        cargoBuildFeatures = (lib.remove "telemetry" old.cargoBuildFeatures) ++ [
           "all-sources"
         ];
+        buildInputs = (old.buildInputs or [ ]) ++ [ unstable.aws-lc ];
       });
 in
 {
@@ -25,7 +28,7 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = [
-      spotatuiPackage
+      spotatuiTui
     ];
   };
 }
