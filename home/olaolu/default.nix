@@ -93,9 +93,9 @@ in
     ente-auth
     expect
 
-    fish
     fdupes
-    inputs.snowfall-flake.packages.${pkgs.stdenv.hostPlatform.system}.default
+    fish
+    inputs.flow.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     gapless
     gcc
@@ -141,6 +141,7 @@ in
 
     service-wrapper
     slack
+    inputs.snowfall-flake.packages.${pkgs.stdenv.hostPlatform.system}.default
     sox_ng
     spotify
 
@@ -160,6 +161,8 @@ in
     z3
 
     # Packages from unstable channel
+    unstable.antigravity-cli
+
     unstable.cabal-install
     unstable.cabal2nix
     unstable.cheat

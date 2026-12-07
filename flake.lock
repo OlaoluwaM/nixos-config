@@ -162,6 +162,27 @@
         "type": "github"
       }
     },
+    "flow": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796536732,
+        "narHash": "sha256-4MZQCcepmtPBLnFvC9I5olhSk+Noc80z+MTWIeR6odo=",
+        "owner": "programmersd21",
+        "repo": "flow",
+        "rev": "a7f66951d3ae885c9cc4c2ce1259dabaac534e50",
+        "type": "github"
+      },
+      "original": {
+        "owner": "programmersd21",
+        "ref": "v0.4.4",
+        "repo": "flow",
+        "type": "github"
+      }
+    },
     "galene": {
       "flake": false,
       "locked": {
@@ -430,6 +451,7 @@
         "catppuccin": "catppuccin",
         "claude-code": "claude-code",
         "codex-cli": "codex-cli",
+        "flow": "flow",
         "galene": "galene",
         "home-manager": "home-manager",
         "nix-flatpak": "nix-flatpak",
