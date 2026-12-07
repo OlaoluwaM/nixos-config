@@ -23,7 +23,7 @@ in
       viAlias = true;
       vimAlias = true;
 
-      # https://search.nixos.org/options?channel=26.05&query=neovim&source=home_manager&type=options#show=home-manager-option%253Aprograms.neovim.sideloadInitLua So we can manage our init.lua separately from the main configuration via our nvim-setup repo which uses AstroNvim imperatively
+      # https://search.nixos.org/options?channel=26.11&query=neovim&source=home_manager&type=options#show=home-manager-option%253Aprograms.neovim.sideloadInitLua So we can manage our init.lua separately from the main configuration via our nvim-setup repo which uses AstroNvim imperatively
       sideloadInitLua = true;
 
       extraPackages = [

@@ -19,10 +19,12 @@ in
   config = lib.mkIf cfg.enable {
     catppuccin = {
       accent = "lavender";
+      enable = true;
+
       # Keep Catppuccin's upstream global default off. Our local theme preset can
       # still be active, but each Catppuccin port should opt in explicitly so it
       # does not inadvertently overwrite existing custom theming.
-      enable = false;
+      autoEnable = false;
       flavor = "mocha";
 
       obs.enable = true;

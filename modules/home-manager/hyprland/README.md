@@ -302,7 +302,7 @@ nix build .#homeConfigurations."olaolu@boreas".activationPackage --no-link
 
 ## Guides
 
-- [Home Manager Hyprland module](https://github.com/nix-community/home-manager/blob/release-26.05/modules/services/window-managers/hyprland.nix)
+- [Home Manager Hyprland module](https://github.com/nix-community/home-manager/blob/release-26.11/modules/services/window-managers/hyprland.nix)
 - [Hyprland wiki](https://wiki.hypr.land/)
 - [Vicinae docs](https://docs.vicinae.com/)
 - [Satty](https://github.com/Satty-org/Satty)

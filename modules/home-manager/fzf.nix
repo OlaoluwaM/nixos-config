@@ -7,6 +7,7 @@
 
 let
   cfg = config.local.fzf;
+  atuinControlsHistory = config.programs.atuin.enable;
 in
 {
   options.local.fzf = {
@@ -20,6 +21,7 @@ in
       enable = true;
       package = unstable.fzf;
       enableZshIntegration = true;
+      historyWidget.command = if atuinControlsHistory then "" else null;
       defaultOptions = [ "--multi" ];
     };
   };

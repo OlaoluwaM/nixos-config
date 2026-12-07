@@ -65,7 +65,7 @@ This config gets most of its software from [Nixpkgs](https://github.com/NixOS/ni
 - **Stable**: The current NixOS stable release. May lag a bit. It gets security and bug fixes, and avoids breaking changes. Most packages come from here.
 - **Unstable** (`nixos-unstable`): a rolling branch with the newest package versions. It can change or break at any time.
 
-Each Home Manager release branch targets one Nixpkgs release, so this repo uses Home Manager's `release-26.05` branch. In [flake.nix](flake.nix), `home-manager.inputs.nixpkgs.follows = "nixpkgs"` makes Home Manager use this repo's stable Nixpkgs in place of its own copy. NixOS and Home Manager then build from the same package set.
+Each Home Manager release branch targets one Nixpkgs release. In [flake.nix](flake.nix), `home-manager.inputs.nixpkgs.follows = "nixpkgs"` makes Home Manager use this repo's stable Nixpkgs in place of its own copy. NixOS and Home Manager then build from the same package set.
 
 Unstable is a separate flake input, `nixpkgs-unstable`. `flake.nix` imports it once and passes it to every module as an argument named `unstable`. A module that wants a newer version of one package asks for it by name, for example `unstable.neovim-unwrapped`. Everything else stays on stable.
 

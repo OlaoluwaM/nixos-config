@@ -161,6 +161,7 @@ in
       };
 
       home.pointerCursor = cursorTheme // {
+        enable = true;
         gtk.enable = true;
         hyprcursor.enable = true;
         x11.enable = true;

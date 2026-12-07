@@ -3,19 +3,19 @@
 
   inputs = {
     # Use the stable Nixpkgs collection by default and unstable for selected packages.
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # Home Manager configures each user's applications and settings. Use the
     # release that matches NixOS and give it the same stable package collection.
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Manage Flatpak applications from the user's Home Manager configuration.
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
     # This tool lets us pick which dependencies to update from a list.
-    # Our fork uses a version of Snowfall Lib compatible with Nixpkgs 26.05.
+    # Our fork uses a version of Snowfall Lib compatible with Nixpkgs 26.11.
     snowfall-flake = {
       url = "github:OlaoluwaM/snowfall-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,7 +34,7 @@
     pi-automode.url = "github:OlaoluwaM/pi-automode/custom-branch";
     pi-automode.flake = false;
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
-    catppuccin.url = "github:catppuccin/nix/release-26.05";
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
 
     # Get Vicinae directly from its developers. Keep their version of Nixpkgs
     # so we can download their prebuilt package.

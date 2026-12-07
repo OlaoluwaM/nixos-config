@@ -2,7 +2,7 @@
 
 ## Repository Shape
 
-This is a NixOS/Home Manager flake for `boreas` (NixOS 26.05).
+This is a NixOS/Home Manager flake for `boreas`.
 
 - `flake.nix`: flake inputs, host metadata, NixOS entrypoints, and standalone Home Manager entrypoints.
 - `hosts/boreas/`: host-specific NixOS configuration and hardware configuration.
