@@ -66,24 +66,24 @@ let
 
   # One <alias> that makes fontconfig fall back to our fallback families whenever
   # a preferred family (e.g. SF Pro Display, Berkeley Mono) is requested by name
-  # but is not installed. <prefer> prepends the fallbacks to the pattern's family
-  # list, but with weak binding (the alias default), while the family the app
-  # asked for keeps strong binding — and fontconfig ranks strong family matches
-  # ahead of weak ones, so the preferred font still wins whenever it is
-  # installed. This covers every app that requests these families by name
-  # (hyprlock, GTK, a future shell UI), not just the generic serif/sans/monospace
+  # but is not installed. <accept> places the fallbacks right after the family
+  # the app asked for, so the preferred font still wins whenever it is
+  # installed. The binding has to be strong: under fontconfig 2.18 the weak
+  # alias stopped holding Symbols Nerd Font near the top (it sorted 1417th for
+  # Berkeley Mono, behind every installed mono Nerd Font). This covers every app that requests these families by name
+  # (hyprlock, GTK, the shell bar), not just the generic serif/sans/monospace
   # aliases handled by defaultFonts.
   familyAlias =
     family: fallbacks:
     lib.concatStringsSep "\n" (
       [
-        "  <alias>"
+        "  <alias binding=\"strong\">"
         "    <family>${family}</family>"
-        "    <prefer>"
+        "    <accept>"
       ]
       ++ map (f: "      <family>${f}</family>") fallbacks
       ++ [
-        "    </prefer>"
+        "    </accept>"
         "  </alias>"
       ]
     );
@@ -95,7 +95,7 @@ let
   # The shell requests "JetBrainsMono Nerd Font" by name for its default
   # bar font; this profile deliberately substitutes its own mono stack
   # instead of shipping a second Nerd Font alongside Berkeley Mono. Reuse the
-  # same weak-binding alias machinery as namedFamilyFallbacks above, keyed on
+  # same alias machinery as namedFamilyFallbacks above, keyed on
   # the exact name the shell asks for rather than one of the local.fonts
   # roles. "Symbols Nerd Font" is appended after Berkeley Mono so the
   # private-use-area glyphs the shell's Nerd-Font icons rely on still

@@ -8,4 +8,5 @@
   - `modules/home-manager/hyprland/modules/keybindings.nix`
   - `modules/home-manager/hyprland/modules/wallpaper.nix`
   - `AGENTS.md`
+  - `modules/home-manager/fontconfig.nix`
 - Revise or rewrite the README for the Hyprland module
