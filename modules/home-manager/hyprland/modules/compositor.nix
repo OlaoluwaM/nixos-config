@@ -209,7 +209,7 @@ in
             opacity = "0.85 override 0.77 override 1.0 override";
           }
           {
-            match.class = ".*spotatui.*";
+            match.class = "^(spotify|Spotify)$";
             opacity = "0.90 override 0.85 override 1.0 override";
           }
         ];
