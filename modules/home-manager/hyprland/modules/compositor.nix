@@ -208,6 +208,10 @@ in
             match.class = "^(obsidian|md.obsidian.Obsidian)$";
             opacity = "0.85 override 0.77 override 1.0 override";
           }
+          {
+            match.class = ".*spotatui.*";
+            opacity = "0.90 override 0.85 override 1.0 override";
+          }
         ];
 
         # Define a timing curve named easeOut for window animations, fades, and workspace transitions. They start quickly and slow down near the end.
