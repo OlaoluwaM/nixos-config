@@ -42,6 +42,7 @@ in
     ../../modules/home-manager/git.nix
     ../../modules/home-manager/gpg.nix
     ../../modules/home-manager/hardware-interface.nix
+    ../../modules/home-manager/herdr.nix
     ../../modules/home-manager/isd.nix
     ../../modules/home-manager/lazygit.nix
     ../../modules/home-manager/lsd.nix
@@ -320,6 +321,7 @@ in
   local.ghostty.enable = true;
   local.git.enable = true;
   local.gpg.enable = true;
+  local.herdr.enable = true;
   local.isd.enable = true;
   local.lazygit.enable = true;
   local.lsd.enable = true;
