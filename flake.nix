@@ -22,7 +22,7 @@
     };
 
     sysc-greet = {
-      url = "github:OlaoluwaM/sysc-greet/custom-fork";
+      url = "github:Nomadcxx/sysc-greet";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

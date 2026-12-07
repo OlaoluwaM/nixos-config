@@ -761,16 +761,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1795728924,
-        "narHash": "sha256-d3djWmOzP9gvoMwLGxwXVtrHAu5EJzrOTEVdTQ7Bs20=",
-        "owner": "OlaoluwaM",
+        "lastModified": 1796575636,
+        "narHash": "sha256-tFabcpG2D5baJDf+MxLlPMIrVndeoVj9LznXvsT6o+o=",
+        "owner": "Nomadcxx",
         "repo": "sysc-greet",
-        "rev": "dd1312d3e5ad4e34b55d94b769828577dc24ffac",
+        "rev": "0e0cede7b248105d8dd21c9a595cbc855dc1653b",
         "type": "github"
       },
       "original": {
-        "owner": "OlaoluwaM",
-        "ref": "custom-fork",
+        "owner": "Nomadcxx",
         "repo": "sysc-greet",
         "type": "github"
       }
