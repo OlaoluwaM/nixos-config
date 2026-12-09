@@ -58,6 +58,10 @@ in
       local.gnome.enable = cfg.profile == "gnome";
       local.hyprland.enable = cfg.profile == "hyprland";
       local.hyprland.lockScreen = "follow-shell";
+      # The font used by the shell: the bar and menus, and the lock screen's clock and date.
+      # Icons use 'Symbols Nerd Font' irrespective of the set font family this is so changing the font doesn't mess with the icon sizes and alignment
+      local.hyprland.desktopShell.fontFamily = "OpenMono";
+      local.hyprland.desktopShell.lockFontFamily = "OpenMono";
     }
 
     (lib.mkIf (cfg.profile != "none") {
