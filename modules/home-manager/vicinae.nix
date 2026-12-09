@@ -47,7 +47,7 @@ in
       # useLayerShell
       settings = {
         font.normal = {
-          family = fonts.mono.family;
+          family = fonts.ui.family;
           size = fonts.ui.size;
         };
 
