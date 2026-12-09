@@ -115,5 +115,16 @@ in
     xdg.configFile."zathura/zathurarc".text = lib.mkAfter ''
       include matugen-colors
     '';
+
+    # GTK4 workaround for giving zathura (and some of its other windows) that frosted glass look
+    gtk.gtk4.extraCss = ''
+      window#zathura {
+        backdrop-filter: blur(10px);
+      }
+
+      window#zathura popover > contents {
+        background-color: ${controlBackground};
+      }
+    '';
   };
 }
