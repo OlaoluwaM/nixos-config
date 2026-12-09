@@ -186,11 +186,11 @@
     "galene": {
       "flake": false,
       "locked": {
-        "lastModified": 1796789274,
-        "narHash": "sha256-dEDqlWtEuSo0kyQWxpnUfkoUL2EsgI4QSXwZVl7F014=",
+        "lastModified": 1796836351,
+        "narHash": "sha256-QhLPL6t67miJ/s56CTz1EqzrtBTzHlAyB3WrbpSjpKA=",
         "owner": "OlaoluwaM",
         "repo": "galene",
-        "rev": "6bc8fe76dde940b3e25b335dadb3a835ed813449",
+        "rev": "895b57dca6e43238a172e0a20d46b31316da366c",
         "type": "github"
       },
       "original": {
