@@ -481,7 +481,7 @@ in
       type = lib.types.addCheck lib.types.str (
         v: builtins.stringLength v <= 128 && builtins.match ".*[\n\t\r].*" v == null
       );
-      default = config.local.fonts.mono.family;
+      default = config.local.fonts.shell.family;
       description = "Font family for the shell interface.";
     };
 
@@ -538,7 +538,7 @@ in
       type = lib.types.addCheck lib.types.str (
         v: builtins.stringLength v <= 128 && builtins.match ".*[\n\t\r].*" v == null
       );
-      default = "JetBrains Mono";
+      default = config.local.fonts.shell.family;
       description = "Font family for the lock screen.";
     };
 
