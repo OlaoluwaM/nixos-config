@@ -203,14 +203,7 @@ in
     # apps; some are fonts and Qt support libraries that make the UI render
     # correctly.
     home.packages = with pkgs; [
-      # General font/icon support. This is a stock Hyprland profile with no
-      # shell UI, so nothing here depends on Nerd Font glyph icons. The
-      # symbols font is kept as a broad fallback for terminal/app text that
-      # may still contain those characters. Noto (incl. color emoji) comes
-      # from the fontconfig module, which owns the fallback fonts for every
-      # profile.
       font-awesome
-      nerd-fonts.symbols-only
 
       nautilus
 

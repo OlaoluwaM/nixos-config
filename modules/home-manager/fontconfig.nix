@@ -100,7 +100,7 @@ let
   # roles. "Symbols Nerd Font" is appended after Berkeley Mono so the
   # private-use-area glyphs the shell's Nerd-Font icons rely on still
   # render -- Berkeley Mono itself carries none of them, and the symbols-only
-  # package is already installed by the Hyprland profile.
+  # package is installed in home.packages below.
   jetbrainsMonoNerdFontFallback = familyAlias "JetBrainsMono Nerd Font" [
     cfg.mono.family
     "Symbols Nerd Font"
@@ -171,6 +171,8 @@ in
       # real family has to be installed; the "JetBrainsMono Nerd Font" name
       # below stays aliased to Berkeley Mono for the bar.
       jetbrains-mono
+      # The icon font for the desktop shell
+      nerd-fonts.symbols-only
     ];
 
     fonts.fontconfig = {
